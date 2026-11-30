@@ -62,6 +62,29 @@ p{margin:0}
 .roles{font-size:48px;margin-top:8px;color:var(--navy)}
 .roles b{display:inline-block;background:#FFF1C2;border:3px solid #8a6400;color:#5a3b00;border-radius:12px;padding:0 16px;margin-left:12px}
 .grand{font-size:56px;font-weight:700;line-height:1.2;color:var(--navy)}
+/* Le tableau (tri puis familles) : projeté sur le tableau blanc ; couleur et motif en cadre épais,
+   intérieur blanc pour que les post-its collés restent lisibles sous le projecteur. */
+.tri-tete{display:flex;align-items:flex-start;gap:30px;margin-bottom:12px;height:172px;flex:none}
+.tri-txt{flex:1;min-width:0}
+.tri-txt p{font-size:48px;font-weight:700;line-height:1.15;color:var(--navy)}
+.tri-b{display:none}
+.tri-tete:has(.tri-b.on) .tri-a{display:none}
+.tri-tete:has(.tri-b.on) .tri-b{display:block}
+.minuteur.compact{flex:none;display:grid;grid-template-columns:auto auto;grid-template-areas:"c b" "j j";gap:4px 18px;padding:8px 16px;border-radius:16px;align-items:center}
+.minuteur.compact .chiffres{grid-area:c;font-size:76px}
+.minuteur.compact .jauge{grid-area:j;height:16px;margin:4px 0 0}
+.minuteur.compact .etat{display:none}
+.minuteur.compact .bt-min{grid-area:b;margin:0;gap:6px}
+.minuteur.compact .bt-min .bt-grand{font-size:22px;padding:4px 12px}
+.tableau{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px;flex:1;min-height:0}
+.zone{position:relative;border-radius:22px;overflow:hidden;border:4px solid var(--c)}
+.zone .motif{position:absolute;inset:0;width:100%;height:100%}
+.zone-in{position:absolute;inset:26px;background:#fff;border-radius:12px;padding:8px 18px}
+.zone-tete{display:flex;align-items:center;gap:18px;min-height:76px}
+.zone-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:70px;height:70px;border-radius:50%;background:var(--c);color:#fff;font-size:48px;font-weight:700}
+.zone-titre{display:flex;align-items:center;gap:14px;font-size:50px;font-weight:700;line-height:1.05;color:var(--navy);opacity:0;transition:opacity .35s}
+.zone-titre.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.zone-titre{transition:none}}
 .zones-vides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
 .zones-vides div{height:150px;border:5px dashed #7d8a99;border-radius:16px;font-size:60px;font-weight:700;color:#5b6472;display:flex;align-items:flex-start;padding:6px 18px}
 /* Révélation */
@@ -153,24 +176,24 @@ p{margin:0}
     </div>
     <p class="roles js-roles">Pilote : écrit · Copilote : propose. <b class="js-relais" hidden>Changez de rôle !</b></p>
     </section>
-    <section class="ecran" id="tri" data-titre="Le tri" data-etapes="1" data-minuteur="180" aria-label="Le tri">
-    <div class="kicker">Le tri</div>
-    <div class="deux">
-      <div class="tri-g">
-        <p class="grand">Collez vos post-its au tableau.<br>Rassemblez les questions qui se ressemblent.</p>
-        <div class="zones-vides"><div>1</div><div>2</div><div>3</div><div>4</div></div>
+    <section class="ecran" id="tri" data-titre="Le tableau : tri, puis les 4 familles" data-etapes="5" data-minuteur="180" aria-label="Le tableau : tri, puis les 4 familles">
+    <div class="tri-tete">
+      <div class="tri-txt">
+        <div class="kicker tri-a">Le tri</div><div class="kicker tri-b" data-e="2">Vos questions, rangées en 4 familles</div>
+        <p class="tri-a">Collez vos post-its dans une zone. Rassemblez ceux qui se ressemblent.</p>
       </div>
-      <div class="minuteur js-min" role="timer" aria-live="off">
+      <div class="minuteur js-min compact" role="timer" aria-live="off">
     <div class="chiffres js-chiffres">3:00</div>
     <div class="jauge"><div class="js-jauge"></div></div>
     <div class="etat js-etat">Entrée pour lancer</div>
     <div class="bt-min"><button type="button" class="bt-grand js-go">Lancer</button><button type="button" class="bt-grand js-raz">Remettre à 3:00</button></div>
   </div>
     </div>
-    </section>
-    <section class="ecran" id="revelation" data-titre="Les 4 familles de questions" data-etapes="4" aria-label="Les 4 familles de questions">
-    <div class="kicker">Vos questions, rangées en 4 familles</div>
-    <div class="etiquettes"><div class="etiq" data-e="1" style="--c:#2E75B6"><svg class="motif" aria-hidden="true"><defs><pattern id="z1" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#2E75B6"/><rect width="4" height="10" fill="#fff" opacity=".55"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#z1)"/></g></svg><div class="etiq-in"><svg class="picto " viewBox="0 0 64 64" width="92" height="92" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="34" width="22" height="22" rx="2"/><circle cx="45" cy="45" r="11"/><path d="M33 29l11-22 11 22z"/></svg><span class="q">Quel matériau ?</span></div></div><div class="etiq" data-e="2" style="--c:#C55A11"><svg class="motif" aria-hidden="true"><defs><pattern id="z2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#C55A11"/><circle cx="6" cy="6" r="2.6" fill="#fff" opacity=".7"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#z2)"/></g></svg><div class="etiq-in"><svg class="picto " viewBox="0 0 64 64" width="92" height="92" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 9v45M18 56h28M10 17h44"/><path d="M10 17L4 34h12zM54 17l-6 17h12z"/><path d="M4 34a6 4 0 0 0 12 0M48 34a6 4 0 0 0 12 0"/></svg><span class="q">Pourquoi <span style="white-space:nowrap">celui-là</span> ?</span></div></div><div class="etiq" data-e="3" style="--c:#2E7D32"><svg class="motif" aria-hidden="true"><defs><pattern id="z3" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#2E7D32"/><rect width="6" height="6" fill="#fff" opacity=".5"/><rect x="6" y="6" width="6" height="6" fill="#fff" opacity=".5"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#z3)"/></g></svg><div class="etiq-in"><svg class="picto " viewBox="0 0 64 64" width="92" height="92" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="58.0,32.0 57.5,37.1 50.5,39.7 48.6,43.1 50.4,50.4 46.4,53.6 39.7,50.5 35.9,51.6 32.0,58.0 26.9,57.5 24.3,50.5 20.9,48.6 13.6,50.4 10.4,46.4 13.5,39.7 12.4,35.9 6.0,32.0 6.5,26.9 13.5,24.3 15.4,20.9 13.6,13.6 17.6,10.4 24.3,13.5 28.1,12.4 32.0,6.0 37.1,6.5 39.7,13.5 43.1,15.4 50.4,13.6 53.6,17.6 50.5,24.3 51.6,28.1"/><circle cx="32" cy="32" r="8"/></svg><span class="q">Comment le fabriquer ?</span></div></div><div class="etiq" data-e="4" style="--c:#6A3D9A"><svg class="motif" aria-hidden="true"><defs><pattern id="z4" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#6A3D9A"/><path d="M0 5q4-5 8 0t8 0" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#z4)"/></g></svg><div class="etiq-in"><svg class="picto " viewBox="0 0 64 64" width="92" height="92" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="24"/><path d="M36 14L23 35h10l-5 15 14-22H31z" fill="currentColor" stroke-linejoin="round"/></svg><span class="q"><span style="white-space:nowrap">Qu'a-t-il</span> coûté à fabriquer ?</span></div></div></div>
+    <div class="tableau"><div class="zone" style="--c:#2E75B6"><svg class="motif" aria-hidden="true"><defs><pattern id="t1" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#2E75B6"/><rect width="4" height="10" fill="#fff" opacity=".55"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#t1)"/></g></svg>
+      <div class="zone-in"><div class="zone-tete"><span class="zone-num">1</span><span class="zone-titre" data-e="2"><svg class="picto " viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="34" width="22" height="22" rx="2"/><circle cx="45" cy="45" r="11"/><path d="M33 29l11-22 11 22z"/></svg><span>Quel matériau ?</span></span></div></div></div><div class="zone" style="--c:#C55A11"><svg class="motif" aria-hidden="true"><defs><pattern id="t2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#C55A11"/><circle cx="6" cy="6" r="2.6" fill="#fff" opacity=".7"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#t2)"/></g></svg>
+      <div class="zone-in"><div class="zone-tete"><span class="zone-num">2</span><span class="zone-titre" data-e="3"><svg class="picto " viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 9v45M18 56h28M10 17h44"/><path d="M10 17L4 34h12zM54 17l-6 17h12z"/><path d="M4 34a6 4 0 0 0 12 0M48 34a6 4 0 0 0 12 0"/></svg><span>Pourquoi <span style="white-space:nowrap">celui-là</span> ?</span></span></div></div></div><div class="zone" style="--c:#2E7D32"><svg class="motif" aria-hidden="true"><defs><pattern id="t3" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#2E7D32"/><rect width="6" height="6" fill="#fff" opacity=".5"/><rect x="6" y="6" width="6" height="6" fill="#fff" opacity=".5"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#t3)"/></g></svg>
+      <div class="zone-in"><div class="zone-tete"><span class="zone-num">3</span><span class="zone-titre" data-e="4"><svg class="picto " viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="58.0,32.0 57.5,37.1 50.5,39.7 48.6,43.1 50.4,50.4 46.4,53.6 39.7,50.5 35.9,51.6 32.0,58.0 26.9,57.5 24.3,50.5 20.9,48.6 13.6,50.4 10.4,46.4 13.5,39.7 12.4,35.9 6.0,32.0 6.5,26.9 13.5,24.3 15.4,20.9 13.6,13.6 17.6,10.4 24.3,13.5 28.1,12.4 32.0,6.0 37.1,6.5 39.7,13.5 43.1,15.4 50.4,13.6 53.6,17.6 50.5,24.3 51.6,28.1"/><circle cx="32" cy="32" r="8"/></svg><span>Comment le fabriquer ?</span></span></div></div></div><div class="zone" style="--c:#6A3D9A"><svg class="motif" aria-hidden="true"><defs><pattern id="t4" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#6A3D9A"/><path d="M0 5q4-5 8 0t8 0" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/></pattern></defs><g transform="scale(2)"><rect width="2000" height="2000" fill="url(#t4)"/></g></svg>
+      <div class="zone-in"><div class="zone-tete"><span class="zone-num">4</span><span class="zone-titre" data-e="5"><svg class="picto " viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="24"/><path d="M36 14L23 35h10l-5 15 14-22H31z" fill="currentColor" stroke-linejoin="round"/></svg><span><span style="white-space:nowrap">Qu'a-t-il</span> coûté à fabriquer ?</span></span></div></div></div></div>
     </section>
     <section class="ecran" id="probleme" data-titre="Notre problématique" data-etapes="1" aria-label="Notre problématique">
     <div class="kicker">Toutes vos questions, en une seule</div>
@@ -209,7 +232,7 @@ p{margin:0}
    ========================================================================== */
 (function(){
   var L = 1600, H = 900;
-  var ETAPES = [[0,1],[1,1],[2,1],[3,1],[3,2],[3,3],[4,1],[5,1],[6,1],[6,2],[6,3],[6,4],[7,1],[8,1]];
+  var ETAPES = [[0,1],[1,1],[2,1],[3,1],[3,2],[3,3],[4,1],[5,1],[5,2],[5,3],[5,4],[5,5],[6,1],[7,1]];
   var scene = document.getElementById("scene");
   var ecrans = Array.prototype.slice.call(document.querySelectorAll(".ecran"));
   var points = document.getElementById("points");
