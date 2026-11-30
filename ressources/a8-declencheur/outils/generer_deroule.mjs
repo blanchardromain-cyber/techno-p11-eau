@@ -75,10 +75,6 @@ const deroule = page("Déroulé professeur", 210, 297, `
   <table><tr><th style="width:11mm">Temps</th><th style="width:13mm">Écran</th><th style="width:62mm">Ce que fait le professeur</th><th>Phrases exactes</th></tr>
   ${CONDUITE.map(({ t, ecran: e, fait: f, dit: d }) => `<tr><td class="t">${t}</td><td>${e}</td><td>${f}</td><td>${d}</td></tr>`).join("")}</table>
   <p class="sous" style="margin-top:1.5mm">Clavier : espace ou → = étape suivante · ← = retour · Entrée = lancer / mettre en pause le minuteur · R = remise à 3:00 · A = audio · L = facile à lire · V = clip · F = plein écran. L'étape est dans l'adresse (<code>#1</code> à <code>#14</code>).</p>
-  <h2>${picto("ampoule", 5.5, 4, NAVY)}Pour tous, au choix (CUA)</h2>
-  <ul><li>La lettre existe écrite, lue par le professeur, en audio et en version facile à lire. Le phénomène se voit, se touche (turbines en main) et s'entend (l'eau).</li>
-  <li>Une question peut s'écrire, se dire à son binôme qui l'écrit, ou se dessiner. Rôles : pilote (écrit) et copilote (propose), inversés à 1 min 30.</li>
-  <li>Cartes et plateau adaptés proposés à qui veut, sans désigner personne.</li></ul>
   <div class="pied"><span>Fontelame est une entreprise imaginaire.</span><span>${SIG} · 1/2</span></div>
 </div>
 <div class="feuille">
@@ -92,6 +88,10 @@ const deroule = page("Déroulé professeur", 210, 297, `
   <p class="pb cadre">${PROBLEMATIQUE}</p>
   <h2>${picto("filet", 5.5, 4, NAVY)}Le clip de méthode (écran 14, 2 min)</h2>
   <p>Touche V : lecture ou pause. Sous-titres actifs par défaut (bouton pour les masquer) ; bouton « Version adaptée » : même clip, plus lent (3 min), la lecture reprend au même endroit. Pour un élève seul, au casque : <code>medias/clip_A8.html</code> (en ligne ou sur le réseau du collège, voir <code>medias/LISEZ-MOI-RESEAU.md</code>), avec la transcription.</p>
+  <h2>${picto("ampoule", 5.5, 4, NAVY)}Pour tous, au choix (CUA)</h2>
+  <ul><li>La lettre existe écrite, lue par le professeur, en audio et en version facile à lire. Le phénomène se voit, se touche (turbines en main) et s'entend (l'eau).</li>
+  <li>Une question peut s'écrire, se dire à son binôme qui l'écrit, ou se dessiner. Rôles : pilote (écrit) et copilote (propose), inversés à 1 min 30.</li>
+  <li>Cartes et plateau adaptés proposés à qui veut, sans désigner personne.</li></ul>
   <h2>${picto("etapes", 5.5, 4, NAVY)}Diaporama de conduite (au choix, à la place de <code>declencheur.html</code>)</h2>
   <p><code>diaporama-a8.html</code> reprend les mêmes écrans et cette même conduite, puis enchaîne sur le lancement de l'A8 : clip de méthode (capsule au besoin), fiche repère, partie A (20 min) et partie B (10 min) minutées, bilan. Notes du professeur à l'écran (touche N : heure prévue, gestes et phrases exactes de ce document) ; horloge de séance avec l'avance ou le retard ; minuteurs lancés automatiquement ; écran « Vos questions » pour saisir les questions de la classe (relevé copiable) et les cocher au bilan.</p>
   <div class="vig" style="margin-top:3mm"><h2>${picto("ouinon", 5.5, 4, "#8a1c1c")}Points de vigilance</h2><ul>

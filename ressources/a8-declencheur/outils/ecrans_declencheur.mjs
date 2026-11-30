@@ -22,9 +22,9 @@ export const bande = (z, id) => `<svg class="motif" aria-hidden="true"><defs>${m
 export function logo(px) {
   return `<svg viewBox="0 0 120 120" width="${px}" height="${px}" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#1F3864"/><path d="M60 18C46 42 36 56 36 70a24 24 0 0 0 48 0c0-14-10-28-24-52z" fill="#fff"/><path d="M42 78q9-8 18 0t18 0" stroke="#2E75B6" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M46 92q7-6 14 0t14 0" stroke="#2E75B6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 }
-export function minuteur(duree = 180) {
+export function minuteur(duree = 180, compact = false) {
   const t = `${Math.floor(duree / 60)}:${String(duree % 60).padStart(2, "0")}`;
-  return `<div class="minuteur js-min" role="timer" aria-live="off">
+  return `<div class="minuteur js-min${compact ? " compact" : ""}" role="timer" aria-live="off">
     <div class="chiffres js-chiffres">${t}</div>
     <div class="jauge"><div class="js-jauge"></div></div>
     <div class="etat js-etat">Entrée pour lancer</div>
@@ -72,18 +72,19 @@ export const ECRANS = [
       ${minuteur(180)}
     </div>
     <p class="roles js-roles">Pilote : écrit · Copilote : propose. <b class="js-relais" hidden>Changez de rôle !</b></p>` },
-  { id: "tri", titre: "Le tri", minuteur: 180, conduite: "tri", html: `
-    <div class="kicker">Le tri</div>
-    <div class="deux">
-      <div class="tri-g">
-        <p class="grand">Collez vos post-its au tableau.<br>Rassemblez les questions qui se ressemblent.</p>
-        <div class="zones-vides">${[1, 2, 3, 4].map((n) => `<div>${n}</div>`).join("")}</div>
+  // Le tableau : page projetée sur le tableau blanc. Étape 1 : 4 zones colorées, sans titre, où les binômes collent leurs post-its.
+  // Étapes 2 à 5 : sur la MÊME page (les post-its restent en place), le titre de chaque famille apparaît dans sa zone.
+  { id: "tri", titre: "Le tableau : tri, puis les 4 familles", etapes: 5, minuteur: 180,
+    conduite: ["tri", "revelation", "revelation", "revelation", "revelation"], html: `
+    <div class="tri-tete">
+      <div class="tri-txt">
+        <div class="kicker tri-a">Le tri</div><div class="kicker tri-b" data-e="2">Vos questions, rangées en 4 familles</div>
+        <p class="tri-a">Collez vos post-its dans une zone. Rassemblez ceux qui se ressemblent.</p>
       </div>
-      ${minuteur(180)}
-    </div>` },
-  { id: "revelation", titre: "Les 4 familles de questions", etapes: 4, conduite: "revelation", html: `
-    <div class="kicker">Vos questions, rangées en 4 familles</div>
-    <div class="etiquettes">${ZONES.map((z) => `<div class="etiq" data-e="${z.n}" style="--c:${z.c}">${bande(z, "z" + z.n)}<div class="etiq-in">${svg(z.picto, 92, 3.4)}<span class="q">${sansCoupe(z.q)}</span></div></div>`).join("")}</div>` },
+      ${minuteur(180, true)}
+    </div>
+    <div class="tableau">${ZONES.map((z) => `<div class="zone" style="--c:${z.c}">${bande(z, "t" + z.n)}
+      <div class="zone-in"><div class="zone-tete"><span class="zone-num">${z.n}</span><span class="zone-titre" data-e="${z.n + 1}">${svg(z.picto, 62, 3.6)}<span>${sansCoupe(z.q)}</span></span></div></div></div>`).join("")}</div>` },
   { id: "probleme", titre: "Notre problématique", conduite: "probleme", html: `
     <div class="kicker">Toutes vos questions, en une seule</div>
     <div class="pb"><span>Notre problématique</span>${PROBLEMATIQUE}</div>` },
@@ -148,6 +149,29 @@ p{margin:0}
 .roles{font-size:48px;margin-top:8px;color:var(--navy)}
 .roles b{display:inline-block;background:#FFF1C2;border:3px solid #8a6400;color:#5a3b00;border-radius:12px;padding:0 16px;margin-left:12px}
 .grand{font-size:56px;font-weight:700;line-height:1.2;color:var(--navy)}
+/* Le tableau (tri puis familles) : projeté sur le tableau blanc ; couleur et motif en cadre épais,
+   intérieur blanc pour que les post-its collés restent lisibles sous le projecteur. */
+.tri-tete{display:flex;align-items:flex-start;gap:30px;margin-bottom:12px;height:172px;flex:none}
+.tri-txt{flex:1;min-width:0}
+.tri-txt p{font-size:48px;font-weight:700;line-height:1.15;color:var(--navy)}
+.tri-b{display:none}
+.tri-tete:has(.tri-b.on) .tri-a{display:none}
+.tri-tete:has(.tri-b.on) .tri-b{display:block}
+.minuteur.compact{flex:none;display:grid;grid-template-columns:auto auto;grid-template-areas:"c b" "j j";gap:4px 18px;padding:8px 16px;border-radius:16px;align-items:center}
+.minuteur.compact .chiffres{grid-area:c;font-size:76px}
+.minuteur.compact .jauge{grid-area:j;height:16px;margin:4px 0 0}
+.minuteur.compact .etat{display:none}
+.minuteur.compact .bt-min{grid-area:b;margin:0;gap:6px}
+.minuteur.compact .bt-min .bt-grand{font-size:22px;padding:4px 12px}
+.tableau{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px;flex:1;min-height:0}
+.zone{position:relative;border-radius:22px;overflow:hidden;border:4px solid var(--c)}
+.zone .motif{position:absolute;inset:0;width:100%;height:100%}
+.zone-in{position:absolute;inset:26px;background:#fff;border-radius:12px;padding:8px 18px}
+.zone-tete{display:flex;align-items:center;gap:18px;min-height:76px}
+.zone-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:70px;height:70px;border-radius:50%;background:var(--c);color:#fff;font-size:48px;font-weight:700}
+.zone-titre{display:flex;align-items:center;gap:14px;font-size:50px;font-weight:700;line-height:1.05;color:var(--navy);opacity:0;transition:opacity .35s}
+.zone-titre.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.zone-titre{transition:none}}
 .zones-vides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
 .zones-vides div{height:150px;border:5px dashed #7d8a99;border-radius:16px;font-size:60px;font-weight:700;color:#5b6472;display:flex;align-items:flex-start;padding:6px 18px}
 /* Révélation */
