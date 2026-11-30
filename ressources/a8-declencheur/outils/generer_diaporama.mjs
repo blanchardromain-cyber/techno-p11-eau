@@ -32,8 +32,7 @@ const DIAPOS = [
       <div class="postits">${svg("postit", 120, 3.4)}<p>Des post-its :<br>une question par post-it</p></div>
     </div>` },
   { ...E.questions, t: "2:00", auto: true },
-  { ...E.tri, t: "5:00", auto: true },
-  { ...E.revelation, t: "7:00" },
+  { ...E.tri, t: ["5:00", "7:00", "7:00", "7:00", "7:00"], auto: true },
   { id: "relances", titre: "Si une famille reste vide", t: "7:00", conduite: "revelation", anticipation: true, html: `
     <div class="kicker">Et si on se demandait…</div>
     <div class="relances">
