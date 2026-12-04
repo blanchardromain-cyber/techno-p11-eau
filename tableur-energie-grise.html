@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P11 — Tableur &amp; énergie grise : le pommeau de douche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1F3864;--blue:#2E75B6;--light:#DEEAF6;--lighter:#EAF1FA;--ok:#1E7A50;--ko:#B03024;--grey:#5b6472;
+        --creme:#FFF8E7;--vert:#EEF7F1;--form:#FFFDF5;--gris:#E7E9EE;--line:#cbd6e4;--rose:#FBEAE8}
+  *{box-sizing:border-box}
+  body{font-family:'Inter',Arial,sans-serif;margin:0;background:#f4f7fb;color:#1f2430;line-height:1.5;font-size:16px;font-variant-numeric:tabular-nums}
+  .pbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #e4ebf3;box-shadow:0 2px 8px rgba(31,56,100,.06)}
+  .pbar-in{max-width:1040px;margin:0 auto;padding:6px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pbar-in .ttl{font-weight:800;color:var(--navy);font-size:14px;margin-right:auto}
+  nav.prog{display:flex;gap:6px;flex-wrap:wrap}
+  nav.prog a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 10px;border-radius:9px;background:var(--lighter);color:var(--navy);font-weight:700;font-size:13.5px;text-decoration:none;border:2px solid transparent}
+  nav.prog a.fait{background:#e3f3ea;color:#145c3b;border-color:var(--ok)}
+  nav.prog a.encours{border-color:var(--blue)}
+  .bascule{min-height:44px;padding:6px 12px;border-radius:9px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 13.5px 'Inter',Arial,sans-serif;cursor:pointer}
+  .bascule[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .pbar .cl-btn,.pbar .li-btn,.pbar .li-sel{min-height:44px}
+  main{max-width:1040px;margin:0 auto;padding:16px 16px 60px}
+  header.band{background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;box-shadow:0 6px 18px rgba(31,56,100,.18)}
+  header.band .k{font-size:12px;letter-spacing:.04em;color:#c9dbf1;font-weight:600}
+  header.band h1{margin:6px 0 0;font-size:23px;font-weight:800;line-height:1.3}
+  header.band p{margin:6px 0 0;color:#e3edf9;font-size:15px}
+  .card{background:#fff;border:1px solid #e4ebf3;border-radius:14px;padding:20px 22px;margin-top:18px;box-shadow:0 2px 8px rgba(31,56,100,.06);scroll-margin-top:70px}
+  h2{color:var(--navy);font-size:20px;margin:0 0 8px;border-bottom:3px solid var(--blue);padding-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  h2 .duree{font-size:14px;color:var(--grey);font-weight:600}
+  h3{color:var(--navy);font-size:17px;margin:16px 0 6px}
+  .consigne{margin:0 0 10px}
+  .ecoute{min-height:44px;min-width:44px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--navy);font:600 13.5px 'Inter',Arial,sans-serif;cursor:pointer;vertical-align:middle}
+  .ligne-consigne{display:flex;gap:10px;align-items:flex-start}
+  .ligne-consigne .consigne{flex:1}
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:10px;min-height:44px;padding:10px 18px;font:700 15.5px 'Inter',Arial,sans-serif;cursor:pointer;margin:12px 8px 0 0}
+  .btn.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  .btn.pt{font-size:14px;padding:8px 12px}
+  :focus-visible{outline:3px solid #0B5CAD;outline-offset:2px}
+  .vu{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* temps 1 : carte mémoire */
+  .memo{position:relative;background:#fff}
+  .memo-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  .memo details{border:2px solid var(--light);border-radius:12px;background:#fbfdff}
+  .memo details[open]{border-color:var(--blue)}
+  .memo summary{cursor:pointer;min-height:44px;padding:10px 12px;font-weight:700;color:var(--navy);list-style:none;display:flex;gap:8px;align-items:center}
+  .memo summary::-webkit-details-marker{display:none}
+  .memo summary::after{content:"＋";margin-left:auto;color:var(--blue);font-weight:800}
+  .memo details[open] summary::after{content:"−"}
+  .memo-corps{padding:0 12px 12px}
+  .memo-corps p{margin:4px 0}
+  code,.f{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:var(--lighter);border-radius:5px;padding:0 5px;color:var(--navy)}
+  .mini{border-collapse:collapse;margin:6px 0}
+  .mini th,.mini td{border:1px solid #c4d0e0;text-align:center;padding:0}
+  .mini th{background:var(--navy);color:#fff;font-size:13px;padding:3px 8px}
+  .mini td button{min-width:44px;min-height:34px;border:0;background:#fff;cursor:pointer;font:600 13px 'Inter',Arial,sans-serif}
+  .mini td button[aria-pressed="true"]{background:#FCE9B8;box-shadow:inset 0 0 0 2px #C79A34}
+  .memo.proj{position:fixed;inset:0;z-index:100;overflow:auto;padding:24px 32px;font-size:28px;background:#fff}
+  .memo.proj .memo-grille{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+  .memo.proj summary{font-size:30px;min-height:60px}
+  .memo .fermer-proj{display:none}
+  .memo.proj .fermer-proj{display:inline-block;position:sticky;top:0;float:right;font-size:22px}
+  .flux{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+  .flux .bx{border:2px solid var(--blue);border-radius:10px;padding:6px 10px;background:#fff;font-weight:700;color:var(--navy);text-align:center;line-height:1.25}
+  .flux .bx small{display:block;font-weight:600;color:var(--grey)}
+  .flux .bx.res{background:#e3f3ea;border-color:var(--ok);color:#145c3b}
+  .flux .op{font-weight:800;color:var(--navy);font-size:1.2em}
+  fieldset.q{border:1px solid #e4ebf3;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fbfdff}
+  fieldset.q legend{font-weight:700;color:var(--navy);padding:0 6px}
+  .choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .choix label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+  .choix input{width:20px;height:20px}
+  .choix label:has(input:checked){border-color:var(--blue);background:var(--lighter)}
+  .fb{margin-top:8px;padding:9px 12px;border-radius:9px;font-size:15px}
+  .fb:empty{display:none}
+  .fb.ok{background:#e7f6ee;color:#11553a;border-left:5px solid var(--ok)}
+  .fb.ko{background:var(--rose);color:#7e1c14;border-left:5px solid var(--ko)}
+  .fb.info{background:var(--lighter);color:var(--navy);border-left:5px solid var(--blue)}
+  .fb ul{margin:4px 0 0 18px;padding:0}
+
+  /* temps 2 : mini-tableur */
+  .situation{background:var(--lighter);border-left:5px solid var(--blue);padding:10px 14px;border-radius:8px;color:var(--navy);margin:8px 0 10px}
+  details.exemple{background:var(--creme);border:1px solid #F0D089;border-radius:10px;padding:0 14px;margin:10px 0}
+  details.exemple summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#7A4E00}
+  details.exemple[open]{padding-bottom:12px}
+  .etapes{list-style:none;margin:8px 0;padding:0;counter-reset:et}
+  .etapes li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #e4ebf3}
+  .etapes li .ic{flex:0 0 auto;min-width:92px;font-weight:700;font-size:13.5px;border-radius:7px;padding:2px 8px;text-align:center;background:var(--gris);color:#3a4453}
+  .etapes li.fait .ic{background:#e3f3ea;color:#145c3b}
+  .etapes li.cache{display:none}
+  .compteur{font-size:14px;color:var(--grey);font-weight:600}
+  .fbar{display:flex;gap:8px;align-items:stretch;margin:10px 0 6px;border:1px solid #c4d0e0;border-radius:9px;overflow:hidden;background:#fff}
+  .fbar .nom{background:var(--lighter);color:var(--navy);font-weight:800;padding:8px 12px;min-width:62px;text-align:center}
+  .fbar .fx{color:var(--grey);font-style:italic;padding:8px 0;font-weight:700}
+  .fbar .contenu{padding:8px 4px;font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+  .palette{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .palette .pl{font-size:13.5px;color:var(--grey);font-weight:600;margin-right:4px}
+  .palette button{min-width:44px;min-height:44px;border:2px solid var(--line);border-radius:9px;background:#fff;font:800 16px ui-monospace,Consolas,monospace;color:var(--navy);cursor:pointer}
+  .tscroll{overflow-x:auto;position:relative}
+  table.ss{border-collapse:collapse;width:100%;font-size:15px;min-width:820px}
+  table.ss th,table.ss td{border:1px solid #c4d0e0;padding:0;height:46px}
+  table.ss thead th{background:var(--navy);color:#fff;text-align:center;font-weight:700;padding:4px 6px;line-height:1.25;font-size:13.5px}
+  table.ss thead th .col{display:block;font-size:12px;color:#c9dbf1}
+  table.ss .rh{background:var(--lighter);color:var(--navy);text-align:center;font-weight:700;width:34px}
+  table.ss td.lbl{background:#f3f7fc;color:var(--navy);font-weight:700;padding:4px 10px}
+  table.ss td.tot{background:#eef2f8}
+  table.ss td.vide{background:#dfe3ea}
+  table.ss td.don button{width:100%;height:100%;min-height:44px;border:0;background:var(--vert);color:#11553a;font:700 15px 'Inter',Arial,sans-serif;text-align:right;padding:4px 10px;cursor:pointer}
+  table.ss td.don button.sel{box-shadow:inset 0 0 0 3px #C79A34}
+  table.ss td.mat select{width:100%;min-height:44px;border:0;background:#fff8e1;font:700 15px 'Inter',Arial,sans-serif;color:var(--navy);padding:4px 8px}
+  table.ss td.cell{position:relative;background:var(--form);min-width:170px}
+  table.ss td.cell input{border:none;width:100%;height:100%;min-height:44px;padding:4px 92px 4px 10px;background:transparent;font:700 15px ui-monospace,Consolas,monospace;color:var(--navy)}
+  table.ss td.cell input:focus{outline:none;box-shadow:inset 0 0 0 3px var(--blue)}
+  table.ss td.cell.ok{background:#e3f3ea;box-shadow:inset 0 0 0 2px var(--ok)}
+  table.ss td.cell.ko{background:var(--rose);box-shadow:inset 0 0 0 2px var(--ko)}
+  table.ss td.lien{background:var(--gris);color:#3a4453;text-align:right;padding:4px 10px;font-weight:700}
+  .chip{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--lighter);color:var(--navy);border-radius:6px;padding:1px 6px;font:700 12.5px 'Inter',Arial,sans-serif;pointer-events:none;white-space:nowrap}
+  td.ok .chip{background:#cdebd9;color:#11553a} td.ko .chip{background:#f6d3cf;color:#7e1c14}
+  .legende{font-size:13.5px;color:var(--grey);margin-top:6px}
+  .legende span{display:inline-block;width:14px;height:14px;border:1px solid #c4d0e0;vertical-align:-2px;margin:0 4px 0 10px;border-radius:3px}
+  .recopies{display:flex;flex-wrap:wrap;gap:8px}
+  .recopies .btn{margin-top:10px}
+  .aide{background:#FFF8E7;border:1px solid #F0D089;border-radius:10px;padding:10px 14px;margin-top:12px}
+  .aide .at{font-weight:700;color:#7A4E00}
+  .aide .crans{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .aide .crans button{min-height:44px;border:2px solid #E0B65C;border-radius:8px;background:#fff;color:#7A4E00;font:700 14px 'Inter',Arial,sans-serif;padding:4px 12px;cursor:pointer}
+  .aide .crans button.used{background:#F5E2B8}
+  .aide .crans button:disabled{opacity:.5;cursor:not-allowed}
+  .aide-msg{margin-top:8px;color:#5c3b00}
+  .memo-court{display:none;background:var(--lighter);border:2px solid var(--blue);border-radius:10px;padding:8px 14px;margin:8px 0;color:var(--navy)}
+  .memo-court p{margin:3px 0}
+  details.bonus{border:2px dashed #C79A34;border-radius:10px;padding:0 14px;margin-top:14px;background:#fffdf5}
+  details.bonus summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#7A4E00}
+  details.bonus[open]{padding-bottom:12px}
+
+  /* temps 3 */
+  .essais{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .essais span{background:var(--lighter);border-radius:8px;padding:4px 10px;font-weight:600;color:var(--navy)}
+  .phrase{line-height:2.6}
+  .phrase select{min-height:44px;border:2px solid var(--line);border-radius:9px;font:600 15px 'Inter',Arial,sans-serif;padding:4px 8px;max-width:100%}
+  .phrase select.juste{border-color:var(--ok);background:#e7f6ee} .phrase select.faux{border-color:var(--ko);background:var(--rose)}
+
+  /* bilan */
+  .bilan-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}
+  .bilan-grille div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;color:var(--navy)}
+  .bilan-grille div.fait{border-color:var(--ok);background:#e7f6ee;color:#11553a}
+  .footer{color:var(--grey);font-size:12px;text-align:center;margin-top:26px}
+
+  /* parcours adapté */
+  body.adapte{font-size:19px;line-height:1.5}
+  body.adapte table.ss{font-size:17px}
+  body.adapte table.ss td.cell input,body.adapte table.ss td.don button,body.adapte table.ss td.mat select{font-size:17px}
+  body.adapte .memo-court{display:block}
+  body.adapte .std-seul{display:none!important}
+  .adapte-seul{display:none}
+  body.adapte .adapte-seul{display:block}
+  .options-adapte{display:none;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF8E7;border:1px solid #F0D089;border-radius:10px;padding:8px 12px;margin-top:12px}
+  body.adapte .options-adapte{display:flex}
+  .options-adapte label{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+  .options-adapte input{width:22px;height:22px}
+
+  @media (max-width:640px){ .pbar-in .ttl{display:none} main{padding:12px 10px 50px} .card{padding:16px 13px} header.band h1{font-size:20px}
+    nav.prog a{font-size:12.5px;padding:4px 7px} .memo.proj{font-size:20px;padding:14px} .memo.proj .memo-grille{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important;scroll-behavior:auto!important} }
+  @media print{ .pbar,.btn,.palette,.ecoute{display:none!important} body{background:#fff} .card{box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="pbar"><div class="pbar-in">
+  <span class="ttl">P11 · Tableur &amp; énergie grise</span>
+  <nav class="prog" aria-label="Progression de l'exercice">
+    <a href="#t1" id="pg1">Temps 1 <span id="pg1s" aria-hidden="true">○</span><span class="vu" id="pg1v">à faire</span></a>
+    <a href="#t2" id="pg2">Temps 2 <span id="pg2s" aria-hidden="true">○</span><span class="vu" id="pg2v">à faire</span></a>
+    <a href="#t3" id="pg3">Temps 3 <span id="pg3s" aria-hidden="true">○</span><span class="vu" id="pg3v">à faire</span></a>
+    <a href="#bilan" id="pgB">Bilan</a>
+  </nav>
+  <button type="button" class="bascule" id="btnAdapte" aria-pressed="false" data-nolecture>Parcours adapté</button>
+</div></div>
+
+<main>
+  <header class="band">
+    <div class="k">TECHNOLOGIE · Cycle 4 · 4ᵉ &nbsp;|&nbsp; P11 — L'eau, ressource essentielle</div>
+    <h1>Tableur &amp; énergie grise — Le pommeau de douche économe</h1>
+    <p>Avant l'évaluation n°2 : 10 à 15 minutes, seul. Ce n'est pas noté et rien n'est envoyé : tu vérifies autant de fois que tu veux.</p>
+  </header>
+  <div class="options-adapte" id="optAdapte" data-nolecture>
+    <strong>Parcours adapté :</strong>
+    <label><input type="checkbox" id="optDys"> Police adaptée à la lecture (B612)</label>
+  </div>
+
+  <!-- ═════════════ TEMPS 1 ═════════════ -->
+  <section class="card" id="t1" aria-labelledby="t1h">
+    <h2 id="t1h">Temps 1 — Rappel express <span class="duree">≈ 3 min</span></h2>
+    <div class="ligne-consigne">
+      <p class="consigne" id="c1">Ouvre les cartes pour te rappeler comment marche un tableur, puis réponds aux deux questions flash.</p>
+      <button type="button" class="ecoute" data-dire="c1" aria-label="Écouter la consigne" data-nolecture>🔊 Écouter</button>
+    </div>
+    <div class="memo" id="memo">
+      <button type="button" class="btn sec pt fermer-proj" id="btnFermerProj" data-nolecture>✕ Quitter la projection</button>
+      <div class="memo-grille" id="memoGrille">
+        <details><summary>▦ Cellule et référence</summary><div class="memo-corps">
+          <p>Une <b>cellule</b> est une case du tableau. Sa <b>référence</b> = la lettre de la <b>colonne</b> puis le numéro de la <b>ligne</b>.</p>
+          <p>Clique une case pour lire sa référence :</p>
+          <table class="mini" id="miniGrille" aria-label="Petit tableau d'essai"></table>
+          <p id="miniRep" aria-live="polite"></p>
+        </div></details>
+        <details><summary>= Une formule commence par =</summary><div class="memo-corps">
+          <p>Sans le signe <code>=</code>, le tableur affiche le texte, il ne calcule rien.</p>
+          <p><code>=C2*D2</code> calcule · <code>C2*D2</code> reste du texte.</p>
+        </div></details>
+        <details><summary>✚ Les opérateurs</summary><div class="memo-corps">
+          <p><code>+</code> ajouter · <code>-</code> soustraire · <code>*</code> multiplier (l'étoile, pas la lettre x) · <code>/</code> diviser.</p>
+        </div></details>
+        <details><summary>🔗 La référence plutôt que le nombre</summary><div class="memo-corps">
+          <p><code>=C2*D2</code> se recalcule tout seul si le volume ou le matériau change.</p>
+          <p><code>=52*1,04</code> donne le bon résultat aujourd'hui… mais ne bougera plus jamais.</p>
+        </div></details>
+        <details><summary>⇩ Recopier vers le bas</summary><div class="memo-corps">
+          <p>On recopie une formule sur la ligne du dessous : le tableur ajoute 1 au numéro de chaque ligne.</p>
+          <p><code>=C2*D2</code> en E2 devient <code>=C3*D3</code> en E3.</p>
+        </div></details>
+        <details><summary>Σ La fonction SOMME</summary><div class="memo-corps">
+          <p><code>=SOMME(G2:G5)</code> additionne G2, G3, G4 et G5. Le <code>:</code> veut dire « jusqu'à ».</p>
+        </div></details>
+        <details class="carte-metier"><summary>⚙ Les 2 formules du métier</summary><div class="memo-corps">
+          <p><b>masse (g)</b> = volume (cm³) × masse volumique (g/cm³)</p>
+          <p><b>énergie grise (kJ)</b> = masse (g) × énergie grise du matériau (kJ par gramme)</p>
+          <p>Unités : <b>1 MJ = 1 000 kJ</b> → pour passer des kJ aux MJ, on divise par 1 000.</p>
+        </div></details>
+      </div>
+      <div class="flux" aria-label="Schéma : volume fois masse volumique donne la masse ; masse fois énergie grise du matériau donne l'énergie grise de la pièce ; divisée par 1000, elle est en mégajoules">
+        <span class="bx">Volume<small>cm³</small></span><span class="op" aria-hidden="true">×</span>
+        <span class="bx">Masse volumique<small>g/cm³</small></span><span class="op" aria-hidden="true">→</span>
+        <span class="bx res">Masse<small>g</small></span><span class="op" aria-hidden="true">×</span>
+        <span class="bx">Énergie grise du matériau<small>kJ par gramme</small></span><span class="op" aria-hidden="true">→</span>
+        <span class="bx res">Énergie grise de la pièce<small>kJ</small></span><span class="op" aria-hidden="true">÷ 1 000 →</span>
+        <span class="bx res">Énergie grise<small>MJ</small></span>
+      </div>
+    </div>
+    <button type="button" class="btn sec pt" id="btnTout" data-nolecture>Tout ouvrir</button>
+    <button type="button" class="btn sec pt" id="btnProj" data-nolecture>⛶ Projeter en plein écran</button>
+
+    <fieldset class="q" id="q1"><legend>Question flash 1 — Quelle formule est valide pour calculer la masse en E2 ?</legend>
+      <div class="choix" id="q1c"></div><div class="fb" id="fbq1" role="status" aria-live="polite"></div></fieldset>
+    <fieldset class="q" id="q2"><legend>Question flash 2 — Une énergie grise de 4 560 kJ, cela fait combien de MJ ?</legend>
+      <div class="choix" id="q2c"></div><div class="fb" id="fbq2" role="status" aria-live="polite"></div></fieldset>
+  </section>
+
+  <!-- ═════════════ TEMPS 2 ═════════════ -->
+  <section class="card" id="t2" aria-labelledby="t2h">
+    <h2 id="t2h">Temps 2 — Calcul guidé <span class="duree">≈ 6 min</span></h2>
+    <div class="situation" id="situation"></div>
+    <div class="memo-court" data-nolecture>
+      <p><b>Mémo</b> · une formule commence par <code>=</code> · multiplier : <code>*</code> · masse (g) = volume × masse volumique · énergie grise (kJ) = masse × énergie grise du matériau</p>
+    </div>
+    <details class="exemple"><summary>📖 Exemple résolu sur une autre pièce (à ouvrir si besoin)</summary>
+      <p>Le <b>support mural</b> de la douche est en ABS. Volume : 12 cm³ ; masse volumique de l'ABS : 1,04 g/cm³ ; énergie grise de l'ABS : 95 kJ par gramme.</p>
+      <p>Masse : 12 × 1,04 = 12,48 g. Énergie grise : 12,48 × 95 = 1 185,6 kJ.</p>
+      <p>Dans un tableur où le support serait sur la ligne 9 : masse en E9 <code>=C9*D9</code> ; énergie grise en G9 <code>=E9*F9</code>. On écrit les <b>références</b>, jamais les nombres.</p>
+    </details>
+    <div class="ligne-consigne">
+      <p class="consigne" id="c2">Écris les formules dans les cases jaunes. Pour viser une case, tu peux la taper (C2) ou cliquer dessus pendant que tu écris ta formule, comme dans un vrai tableur. Chaque case est vérifiée quand tu appuies sur Entrée.</p>
+      <button type="button" class="ecoute" data-dire="c2" aria-label="Écouter la consigne" data-nolecture>🔊 Écouter</button>
+    </div>
+    <p class="compteur" id="compteur" aria-live="polite"></p>
+    <ol class="etapes" id="etapes"></ol>
+
+    <div class="fbar" aria-live="off"><span class="nom" id="fNom">—</span><span class="fx" aria-hidden="true">fx</span><span class="contenu" id="fContenu"></span></div>
+    <div class="palette" data-nolecture>
+      <span class="pl" id="plLbl">Insérer dans la formule :</span>
+      <button type="button" data-ins="=" aria-label="Insérer le signe égal">=</button>
+      <button type="button" data-ins="*" aria-label="Insérer le signe multiplier">*</button>
+      <button type="button" data-ins="/" aria-label="Insérer le signe diviser">/</button>
+      <button type="button" data-ins="+" aria-label="Insérer le signe plus">+</button>
+      <button type="button" data-ins="SOMME(" aria-label="Insérer SOMME parenthèse">SOMME(</button>
+      <button type="button" data-ins=":" aria-label="Insérer deux-points">:</button>
+      <button type="button" data-ins=")" aria-label="Insérer parenthèse fermante">)</button>
+      <button type="button" data-ins="⌫" aria-label="Effacer le dernier caractère">⌫</button>
+    </div>
+    <div class="tscroll"><table class="ss" id="ss" aria-describedby="c2"><thead></thead><tbody></tbody></table></div>
+    <div class="legende"><span style="background:var(--vert)"></span>données (clique pour insérer la référence)<span style="background:var(--form)"></span>formules à écrire<span style="background:var(--gris)"></span>calculé seul</div>
+    <div class="recopies">
+      <button type="button" class="btn sec" id="recE" data-nolecture>⇩ Recopier E2 vers le bas</button>
+      <button type="button" class="btn sec" id="recG" data-nolecture>⇩ Recopier G2 vers le bas</button>
+      <button type="button" class="btn" id="btnVerif2" data-nolecture>Tout vérifier</button>
+    </div>
+    <div class="fb" id="fb2" role="status" aria-live="polite"></div>
+    <div class="aide" data-nolecture>
+      <div class="at" id="aideTitre">💡 Coup de pouce — clique d'abord dans la case jaune qui te bloque</div>
+      <div class="crans">
+        <button type="button" id="aide1">1 · en mots</button>
+        <button type="button" id="aide2">2 · quelles cases</button>
+        <button type="button" id="aide3">3 · la forme</button>
+      </div>
+      <div class="aide-msg" id="aideMsg" aria-live="polite"></div>
+    </div>
+    <details class="bonus" id="bonus"><summary>⭐ Défi bonus (facultatif) — et pour 10 pommeaux ?</summary>
+      <p class="consigne">Le club de sport du collège commande <b>10 pommeaux</b>. Écris dans la dernière ligne la formule de leur énergie grise totale, en MJ.</p>
+      <div class="fb" id="fbBonus" role="status" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <!-- ═════════════ TEMPS 3 ═════════════ -->
+  <section class="card" id="t3" aria-labelledby="t3h">
+    <h2 id="t3h">Temps 3 — Je compare <span class="duree">≈ 3 min</span></h2>
+    <div class="memo-court" data-nolecture>
+      <p><b>Mémo</b> · énergie grise de la pièce = masse × énergie grise du matériau · compare les totaux de la colonne G</p>
+    </div>
+    <div class="ligne-consigne">
+      <p class="consigne" id="c3">Change le matériau de la poignée dans la case B2 du tableau (menu déroulant). Tes formules recalculent tout : observe le total du pommeau. Essaie plusieurs matériaux, puis réponds.</p>
+      <button type="button" class="ecoute" data-dire="c3" aria-label="Écouter la consigne" data-nolecture>🔊 Écouter</button>
+    </div>
+    <button type="button" class="btn sec pt" id="btnVersB2" data-nolecture>↑ Aller à la case B2</button>
+    <p class="consigne"><b>Tes essais</b> (total du pommeau) :</p>
+    <div class="essais" id="essais" aria-live="polite"><span>aucun essai pour l'instant</span></div>
+    <fieldset class="q"><legend>Quel matériau de poignée réduit le plus l'énergie grise du pommeau ?</legend>
+      <div class="choix" id="q3c"></div></fieldset>
+    <p class="phrase" id="phrase3"></p>
+    <button type="button" class="btn" id="btnVerif3" data-nolecture>Vérifier</button>
+    <div class="fb" id="fb3" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ═════════════ BILAN ═════════════ -->
+  <section class="card" id="bilan" aria-labelledby="bh">
+    <h2 id="bh">Mon bilan</h2>
+    <div class="bilan-grille" id="bilanGrille"></div>
+    <div id="bilanTxt"></div>
+    <button type="button" class="btn" id="btnRecommencer" data-nolecture>↻ Recommencer avec d'autres valeurs</button>
+  </section>
+
+  <div class="footer">Collège Saint Pierre – Les Essarts · P11 · Tableur &amp; énergie grise · données : Matériauthèque · Romain Blanchard, professeur de Technologie · <span id="build">build 2026-12-04a</span></div>
+</main>
+
+<script>window.CONFORT_LECTURE = { hote:".pbar-in", racine:"main", fonts:"https://blanchardromain-cyber.github.io/technologie-stpierre/pp4g/fonts/" };</script>
+<script>
+/* ════════════════════════════════════════════════════════════════════════
+   CONFORT DE LECTURE — Collège Saint Pierre, Les Essarts
+   Panneau d'aménagements pour les élèves dys (dyslexie, dysorthographie,
+   dyspraxie visuo-spatiale) et, plus largement, pour tous ceux qui lisent
+   mieux avec un texte plus grand, plus aéré ou sur un fond moins éblouissant.
+
+   Réglages proposés : police, taille, interligne, espacement des lettres et
+   des mots, couleur de page, largeur de colonne, règle de lecture et masque
+   de lecture. Les choix sont enregistrés sur l'appareil et se retrouvent
+   d'une capsule à l'autre : l'élève ne les refait qu'une fois.
+
+   Utilisation dans une capsule : une seule ligne, avant </body>
+       <script src="../../assets/js/confort-lecture.js" defer><\/script>
+
+   Réglages facultatifs, à déclarer AVANT le script :
+       <script>window.CONFORT_LECTURE = {
+         hote: ".pbar-in",              // où placer le bouton
+         racine: "main",                // zone dont la taille est ajustée
+         fonts: "../../pp4g/fonts/"     // dossier des polices B612
+       };<\/script>
+
+   API : ConfortLecture.ouvrir() · .fermer() · .reglages() · .appliquer(obj)
+   ════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  var cfg    = window.CONFORT_LECTURE || {};
+  var HOTE   = cfg.hote   || ".pbar-in";
+  var RACINE = cfg.racine || "main";
+  var FONTS  = cfg.fonts  || "../../pp4g/fonts/";
+  var CLE    = "confort_lecture";
+
+  /* Valeurs par défaut = page telle qu'elle est écrite par le professeur. */
+  var DEFAUT = {
+    police: "systeme",   /* systeme | b612 | large */
+    taille: 0,           /* 0 → 4 */
+    interligne: 0,       /* 0 → 2 */
+    espacement: 0,       /* 0 → 2 */
+    fond: "blanc",       /* blanc | creme | bleu | gris | vert */
+    colonne: false,      /* limite la longueur des lignes */
+    regle: false,        /* règle de lecture qui suit le curseur */
+    masque: false        /* masque le reste de la page */
+  };
+  var TAILLES     = [1, 1.1, 1.2, 1.35, 1.5];
+  var INTERLIGNES = ["", "1.9", "2.3"];
+  var ESPACEMENTS = ["", ".055em/.16em", ".11em/.3em"];
+  /* Teintes de page : [fond de la page, fond des cartes]. Des fonds pastel,
+     jamais un blanc pur, réduisent l'éblouissement et l'effet de « rivières ». */
+  var TEINTES = {
+    creme: ["#F3E7CF", "#FBF3E4"],
+    bleu:  ["#D6E6F4", "#E9F2FA"],
+    gris:  ["#DDE1E6", "#EFF1F4"],
+    vert:  ["#DBE9D6", "#EEF6EC"]
+  };
+
+  var etat = lire();
+  var panneau = null, bouton = null, regleEl = null, masqueEl = null;
+
+  /* ── Mémoire ────────────────────────────────────────────────────────── */
+  function lire() {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) {}
+    var r = {};
+    for (var k in DEFAUT) if (DEFAUT.hasOwnProperty(k)) {
+      r[k] = (o[k] === undefined) ? DEFAUT[k] : o[k];
+    }
+    return r;
+  }
+  function ecrire() {
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {}
+  }
+  function actif() {
+    for (var k in DEFAUT) if (DEFAUT.hasOwnProperty(k) && etat[k] !== DEFAUT[k]) return true;
+    return false;
+  }
+
+  /* ── Styles ─────────────────────────────────────────────────────────── */
+  function injecterStyles() {
+    var css = document.createElement("style");
+    css.textContent =
+      /* Police B612 (Airbus / ANSSI) : dessinée pour être lue vite et sans
+         confondre les lettres proches. Chargée seulement si elle est choisie. */
+      "@font-face{font-family:'B612CL';src:url('" + FONTS + "B612-Regular.ttf') format('truetype');font-weight:400;font-display:swap}" +
+      "@font-face{font-family:'B612CL';src:url('" + FONTS + "B612-Bold.ttf') format('truetype');font-weight:700;font-display:swap}" +
+
+      ".cl-btn{background:#F4F6F8;border:1px solid #E2E8F0;border-radius:8px;padding:6px 12px;" +
+        "font-family:inherit;font-size:12px;font-weight:600;color:#4A5568;cursor:pointer;transition:.15s}" +
+      ".cl-btn:hover{background:#DEEAF1;border-color:#2E75B6;color:#1F4E79}" +
+      ".cl-btn.cl-on{background:#E2EFDA;border-color:#1E6B3B;color:#1E6B3B}" +
+
+      /* ─ Panneau ─ */
+      ".cl-fond{position:fixed;inset:0;background:rgba(15,23,42,.34);z-index:190;display:none}" +
+      ".cl-fond.cl-ouvert{display:block}" +
+      ".cl-panneau{position:fixed;z-index:200;right:16px;top:16px;width:min(360px,calc(100vw - 32px));" +
+        "max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:14px;" +
+        "box-shadow:0 18px 48px rgba(15,23,42,.28);padding:16px 18px 18px;display:none;" +
+        "font-family:'DM Sans',system-ui,sans-serif;color:#1A202C}" +
+      ".cl-panneau.cl-ouvert{display:block}" +
+      ".cl-tete{display:flex;align-items:center;gap:10px;margin-bottom:4px}" +
+      ".cl-tete h2{font-size:16px;font-weight:700;color:#1F4E79;flex:1;margin:0}" +
+      ".cl-x{background:none;border:none;font-size:20px;line-height:1;color:#4A5568;cursor:pointer;padding:2px 6px;border-radius:6px}" +
+      ".cl-x:hover{background:#F4F6F8}" +
+      ".cl-intro{font-size:12px;color:#4A5568;margin:0 0 12px;line-height:1.5}" +
+      ".cl-grp{margin-bottom:13px}" +
+      ".cl-grp>span.cl-lb{display:block;font-size:11px;font-weight:700;text-transform:uppercase;" +
+        "letter-spacing:.8px;color:#1F4E79;margin-bottom:5px}" +
+      ".cl-choix{display:flex;flex-wrap:wrap;gap:6px}" +
+      ".cl-opt{border:2px solid #E2E8F0;background:#fff;border-radius:8px;padding:6px 11px;" +
+        "font-family:inherit;font-size:12.5px;font-weight:600;color:#4A5568;cursor:pointer;transition:.12s}" +
+      ".cl-opt:hover{border-color:#2E75B6}" +
+      ".cl-opt[aria-pressed=true]{background:#1F4E79;border-color:#1F4E79;color:#fff}" +
+      ".cl-opt.cl-pastille{width:34px;height:30px;padding:0}" +
+      ".cl-pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #E2E8F0}" +
+      ".cl-apercu{border:1px dashed #CBD5E0;border-radius:9px;padding:9px 11px;font-size:13px;color:#1A202C;margin-bottom:12px}" +
+
+      /* ─ Réglages appliqués à la page ─ */
+      "html.cl-police-b612 body,html.cl-police-b612 body *{font-family:'B612CL','DM Sans',system-ui,sans-serif!important}" +
+      "html.cl-police-large body,html.cl-police-large body *{font-family:Verdana,Tahoma,'DM Sans',system-ui,sans-serif!important}" +
+      "html.cl-espacement body{letter-spacing:var(--cl-lettre)!important;word-spacing:var(--cl-mot)!important}" +
+      "html.cl-interligne body,html.cl-interligne body p,html.cl-interligne body li,html.cl-interligne body td," +
+        "html.cl-interligne body label,html.cl-interligne body .qlabel{line-height:var(--cl-interligne)!important}" +
+      "html.cl-colonne body p,html.cl-colonne body li,html.cl-colonne body .lesson,html.cl-colonne body .qlabel," +
+        "html.cl-colonne body .hint{max-width:62ch}" +
+      /* La teinte porte sur le fond de page ET sur les cartes : c'est derrière le
+         texte qu'un fond moins éblouissant aide vraiment à lire. */
+      "html.cl-teinte body{background:var(--cl-page)!important}" +
+      "html.cl-teinte section.step,html.cl-teinte .stbody,html.cl-teinte .card," +
+        "html.cl-teinte .lesson,html.cl-teinte figure.illus,html.cl-teinte figure.illus figcaption," +
+        "html.cl-teinte table.grid td{background:var(--cl-carte)!important}" +
+
+      /* ─ Règle et masque de lecture ─ */
+      ".cl-regle{position:fixed;left:0;right:0;height:2.4em;z-index:150;pointer-events:none;display:none;" +
+        "background:rgba(255,214,102,.30);border-top:2px solid #E8A317;border-bottom:2px solid #E8A317}" +
+      ".cl-regle.cl-ouvert{display:block}" +
+      ".cl-masque{position:fixed;inset:0;z-index:149;pointer-events:none;display:none}" +
+      ".cl-masque.cl-ouvert{display:block}" +
+      ".cl-masque div{position:absolute;left:0;right:0;background:rgba(15,23,42,.55)}" +
+
+      "@media print{.cl-btn,.cl-panneau,.cl-fond,.cl-regle,.cl-masque{display:none!important}" +
+        "html.cl-teinte body,html.cl-teinte section.step,html.cl-teinte .stbody,html.cl-teinte .card," +
+        "html.cl-teinte .lesson,html.cl-teinte table.grid td{background:#fff!important}}";
+    document.head.appendChild(css);
+  }
+
+  /* ── Application des réglages ────────────────────────────────────────── */
+  function appliquer(nouveau) {
+    if (nouveau) { for (var k in nouveau) if (nouveau.hasOwnProperty(k)) etat[k] = nouveau[k]; }
+    var h = document.documentElement, s = h.style, cl = h.classList;
+
+    cl.remove("cl-police-b612", "cl-police-large");
+    if (etat.police === "b612")  cl.add("cl-police-b612");
+    if (etat.police === "large") cl.add("cl-police-large");
+
+    /* La taille agit par zoom sur la zone de contenu : l'en-tête, la barre
+       d'outils et la barre d'envoi gardent leur place et restent atteignables. */
+    /* Toutes les zones listées, pas seulement la première : chaque page d'une
+       capsule multi-pages doit suivre le réglage. */
+    var racines = document.querySelectorAll(RACINE);
+    for (var ri = 0; ri < racines.length; ri++)
+      racines[ri].style.zoom = TAILLES[etat.taille] === 1 ? "" : TAILLES[etat.taille];
+
+    cl.toggle("cl-interligne", etat.interligne > 0);
+    s.setProperty("--cl-interligne", INTERLIGNES[etat.interligne] || "");
+
+    cl.toggle("cl-espacement", etat.espacement > 0);
+    var esp = (ESPACEMENTS[etat.espacement] || "").split("/");
+    s.setProperty("--cl-lettre", esp[0] || "normal");
+    s.setProperty("--cl-mot", esp[1] || "normal");
+
+    var teinte = TEINTES[etat.fond];
+    cl.toggle("cl-teinte", !!teinte);
+    s.setProperty("--cl-page",  teinte ? teinte[0] : "");
+    s.setProperty("--cl-carte", teinte ? teinte[1] : "");
+
+    cl.toggle("cl-colonne", !!etat.colonne);
+
+    if (regleEl)  regleEl.classList.toggle("cl-ouvert", !!etat.regle);
+    if (masqueEl) masqueEl.classList.toggle("cl-ouvert", !!etat.masque);
+    if (etat.regle || etat.masque) brancherSuivi(); else debrancherSuivi();
+
+    if (bouton) bouton.classList.toggle("cl-on", actif());
+    ecrire();
+    majPanneau();
+
+    /* Une capsule qui dessine elle-même en pixels (plan, schéma, canevas) a besoin
+       de savoir que l'échelle a changé pour se redessiner : elle écoute cet événement
+       et lit ConfortLecture.echelle(). */
+    try {
+      document.dispatchEvent(new CustomEvent("confort-lecture", {
+        detail: { reglages: window.ConfortLecture ? ConfortLecture.reglages() : null, echelle: TAILLES[etat.taille] || 1 }
+      }));
+    } catch (e) {}
+  }
+
+  /* ── Règle / masque : suivent le curseur ou le doigt ─────────────────── */
+  var suivi = false, yCourant = null;
+  function placer(y) {
+    yCourant = y;
+    var hauteur = 44;
+    if (regleEl && etat.regle) {
+      hauteur = regleEl.offsetHeight || 44;
+      regleEl.style.top = Math.max(0, y - hauteur / 2) + "px";
+    }
+    if (masqueEl && etat.masque) {
+      var bande = 92;
+      masqueEl.firstChild.style.top = "0px";
+      masqueEl.firstChild.style.height = Math.max(0, y - bande / 2) + "px";
+      masqueEl.lastChild.style.top = (y + bande / 2) + "px";
+      masqueEl.lastChild.style.bottom = "0px";
+    }
+  }
+  function surDeplacement(e) {
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+    if (typeof y === "number") placer(y);
+  }
+  function brancherSuivi() {
+    if (suivi) return;
+    suivi = true;
+    document.addEventListener("mousemove", surDeplacement, { passive: true });
+    document.addEventListener("touchmove", surDeplacement, { passive: true });
+    placer(yCourant === null ? Math.round(window.innerHeight / 2) : yCourant);
+  }
+  function debrancherSuivi() {
+    if (!suivi) return;
+    suivi = false;
+    document.removeEventListener("mousemove", surDeplacement);
+    document.removeEventListener("touchmove", surDeplacement);
+  }
+
+  /* ── Panneau ────────────────────────────────────────────────────────── */
+  function groupe(titre, html) {
+    return '<div class="cl-grp"><span class="cl-lb">' + titre + '</span><div class="cl-choix">' + html + '</div></div>';
+  }
+  function opt(cle, valeur, libelle, extra) {
+    return '<button type="button" class="cl-opt' + (extra || "") + '" data-cle="' + cle +
+           '" data-valeur="' + valeur + '">' + libelle + '</button>';
+  }
+  function construirePanneau() {
+    var fond = document.createElement("div");
+    fond.className = "cl-fond";
+    fond.addEventListener("click", fermer);
+
+    panneau = document.createElement("div");
+    panneau.className = "cl-panneau";
+    panneau.setAttribute("role", "dialog");
+    panneau.setAttribute("aria-label", "Confort de lecture");
+    panneau.setAttribute("data-nolecture", "");
+
+    panneau.innerHTML =
+      '<div class="cl-tete"><h2>&#x1F441;&#xFE0F; Confort de lecture</h2>' +
+      '<button type="button" class="cl-x" aria-label="Fermer">&times;</button></div>' +
+      '<p class="cl-intro">Règle la page comme tu la lis le mieux. Tes choix sont gardés sur cet appareil et ' +
+      'te suivent dans les autres activités.</p>' +
+      '<div class="cl-apercu" id="cl-apercu">L’eau potable est une ressource limitée : il faut éviter de la gaspiller.</div>' +
+
+      groupe("Police",
+        opt("police", "systeme", "Standard") + opt("police", "b612", "B612 (dys)") + opt("police", "large", "Verdana")) +
+
+      groupe("Taille du texte",
+        opt("taille", "0", "A") + opt("taille", "1", "A+") + opt("taille", "2", "A++") +
+        opt("taille", "3", "A+++") + opt("taille", "4", "A++++")) +
+
+      groupe("Interligne",
+        opt("interligne", "0", "Normal") + opt("interligne", "1", "Aéré") + opt("interligne", "2", "Très aéré")) +
+
+      groupe("Espacement des lettres et des mots",
+        opt("espacement", "0", "Normal") + opt("espacement", "1", "Espacé") + opt("espacement", "2", "Très espacé")) +
+
+      groupe("Couleur de la page",
+        opt("fond", "blanc", "&nbsp;", ' cl-pastille" title="Blanc" style="background:#fff') +
+        opt("fond", "creme", "&nbsp;", ' cl-pastille" title="Crème" style="background:#FBF3E4') +
+        opt("fond", "bleu",  "&nbsp;", ' cl-pastille" title="Bleu pâle" style="background:#E9F2FA') +
+        opt("fond", "gris",  "&nbsp;", ' cl-pastille" title="Gris" style="background:#EFF1F4') +
+        opt("fond", "vert",  "&nbsp;", ' cl-pastille" title="Vert pâle" style="background:#EEF6EC')) +
+
+      groupe("Aides au repérage",
+        opt("colonne", "toggle", "&#x1F4D0; Lignes courtes") +
+        opt("regle",   "toggle", "&#x1F4CF; Règle de lecture") +
+        opt("masque",  "toggle", "&#x1F311; Masque de lecture")) +
+
+      '<div class="cl-pied">' +
+      '<button type="button" class="cl-btn" id="cl-reset">&#x21BA; Tout remettre à zéro</button>' +
+      '<button type="button" class="cl-btn" id="cl-ok" style="margin-left:auto">Terminé</button>' +
+      '</div>';
+
+    document.body.appendChild(fond);
+    document.body.appendChild(panneau);
+
+    panneau.querySelector(".cl-x").addEventListener("click", fermer);
+    panneau.querySelector("#cl-ok").addEventListener("click", fermer);
+    panneau.querySelector("#cl-reset").addEventListener("click", function () {
+      etat = {};
+      for (var k in DEFAUT) if (DEFAUT.hasOwnProperty(k)) etat[k] = DEFAUT[k];
+      appliquer();
+    });
+    panneau.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".cl-opt");
+      if (!b) return;
+      var cle = b.getAttribute("data-cle"), v = b.getAttribute("data-valeur");
+      var o = {};
+      if (v === "toggle") o[cle] = !etat[cle];
+      else o[cle] = /^\d+$/.test(v) ? parseInt(v, 10) : v;
+      appliquer(o);
+    });
+    panneau._fond = fond;
+  }
+  function majPanneau() {
+    if (!panneau) return;
+    var opts = panneau.querySelectorAll(".cl-opt");
+    for (var i = 0; i < opts.length; i++) {
+      var cle = opts[i].getAttribute("data-cle"), v = opts[i].getAttribute("data-valeur");
+      var choisi = (v === "toggle") ? !!etat[cle] : String(etat[cle]) === v;
+      opts[i].setAttribute("aria-pressed", choisi ? "true" : "false");
+    }
+  }
+  function ouvrir() {
+    if (!panneau) construirePanneau();
+    majPanneau();
+    panneau._fond.classList.add("cl-ouvert");
+    panneau.classList.add("cl-ouvert");
+  }
+  function fermer() {
+    if (!panneau) return;
+    panneau._fond.classList.remove("cl-ouvert");
+    panneau.classList.remove("cl-ouvert");
+  }
+
+  /* ── Bouton dans la barre d'outils ──────────────────────────────────── */
+  /* hote peut lister plusieurs sélecteurs (capsule multi-pages) : on retient
+     l'élément affiché, et placerBouton() suit les changements de page. */
+  var enveloppe = null;
+  function estVisible(el) { return !!(el.offsetParent || el.getClientRects().length); }
+  function premierVisible(sel) {
+    var t = document.querySelectorAll(sel);
+    for (var i = 0; i < t.length; i++) if (estVisible(t[i])) return t[i];
+    return t[0] || null;
+  }
+  /* Nommée placerBouton : `placer(y)` existe déjà plus haut (position de la règle et
+     du masque de lecture) et les déclarations de fonction se remplacent entre elles. */
+  function placerBouton() {
+    if (!enveloppe) return;
+    var hote = premierVisible(HOTE);
+    if (hote && enveloppe.parentNode !== hote) hote.appendChild(enveloppe);
+  }
+
+  function construireBouton() {
+    bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "cl-btn";
+    bouton.title = "Police, taille, interligne, couleur de page, règle de lecture…";
+    bouton.innerHTML = "&#x1F441;&#xFE0F; Confort de lecture";
+    bouton.addEventListener("click", ouvrir);
+
+    enveloppe = document.createElement("span");
+    enveloppe.setAttribute("data-nolecture", "");
+    enveloppe.appendChild(bouton);
+
+    var hote = premierVisible(HOTE);
+    if (hote) hote.appendChild(enveloppe);
+    else {
+      enveloppe.style.cssText = "position:fixed;left:14px;bottom:112px;z-index:70;background:#fff;" +
+        "border:1px solid #E2E8F0;border-radius:10px;padding:7px 10px;box-shadow:0 4px 16px rgba(0,0,0,.14)";
+      document.body.appendChild(enveloppe);
+    }
+  }
+
+  /* ── Départ ─────────────────────────────────────────────────────────── */
+  function init() {
+    injecterStyles();
+
+    regleEl = document.createElement("div");
+    regleEl.className = "cl-regle";
+    regleEl.setAttribute("data-nolecture", "");
+    masqueEl = document.createElement("div");
+    masqueEl.className = "cl-masque";
+    masqueEl.setAttribute("data-nolecture", "");
+    masqueEl.innerHTML = "<div></div><div></div>";
+    document.body.appendChild(masqueEl);
+    document.body.appendChild(regleEl);
+
+    construireBouton();
+    appliquer();
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") fermer();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+
+  window.ConfortLecture = {
+    placer: placerBouton,
+    ouvrir: ouvrir,
+    fermer: fermer,
+    reglages: function () { var c = {}; for (var k in etat) if (etat.hasOwnProperty(k)) c[k] = etat[k]; return c; },
+    /* Facteur d'agrandissement appliqué à la zone de contenu (1 = taille normale).
+       À utiliser pour convertir un déplacement de souris en pixels de la page. */
+    echelle: function () { return TAILLES[etat.taille] || 1; },
+    appliquer: appliquer
+  };
+})();
+
+</script>
+<script>
+window.LECTURE_IMMERSIVE = { racine:"main", hote:".pbar-in", sectionsFermees:"", classeFermeture:"",
+  selecteurs:"h1, h2, header.band p, .consigne, .situation, .memo summary, .memo-corps p, fieldset.q legend, .etapes li .tx" };
+</script>
+<script>
+/* ════════════════════════════════════════════════════════════════════════
+   LECTURE IMMERSIVE — Collège Saint Pierre, Les Essarts
+   Lit la page à voix haute (haut-parleurs ou écouteurs) en surlignant le
+   texte au fur et à mesure : le paragraphe en cours, et le mot prononcé
+   quand le navigateur le signale.
+
+   Utilisation dans une capsule : une seule ligne, avant </body>
+       <script src="../../assets/js/lecture-immersive.js" defer><\/script>
+
+   Réglages facultatifs, à déclarer AVANT le script :
+       <script>window.LECTURE_IMMERSIVE = {
+         racine: "main",                        // zone à lire
+         hote: ".pbar-in",                      // où placer le bouton
+         sectionsFermees: "section.step.closed",// dépliées avant la lecture
+         classeFermeture: "closed",
+         vitesse: 1
+       };<\/script>
+
+   Pour exclure un élément de la lecture : attribut data-nolecture.
+   API : LectureImmersive.demarrer(depuis) · .pause() · .stop() · .actif()
+   ════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  var cfg = window.LECTURE_IMMERSIVE || {};
+  var RACINE     = cfg.racine  || "main";
+  var HOTE       = cfg.hote    || ".pbar-in";
+  var FERMEES    = cfg.sectionsFermees !== undefined ? cfg.sectionsFermees : "section.step.closed";
+  var CL_FERMEE  = cfg.classeFermeture || "closed";
+  var SELECTEURS = cfg.selecteurs ||
+    "h1, h2, h3, h4, .qlabel, .lesson, .hint, .legend, p, li, figcaption, td, th, .chip, .cbline label, summary";
+  var CLE_VITESSE = "lecture_immersive_vitesse";
+
+  /* hote et racine peuvent lister plusieurs sélecteurs (une capsule réunissant
+     plusieurs pages). On ne retient alors que l'élément actuellement affiché :
+     querySelector renvoyait le premier du document, même masqué. */
+  function estVisible(el) { return !!(el.offsetParent || el.getClientRects().length); }
+  function premierVisible(sel) {
+    var t = document.querySelectorAll(sel);
+    for (var i = 0; i < t.length; i++) if (estVisible(t[i])) return t[i];
+    return t[0] || null;
+  }
+
+  var synth = window.speechSynthesis;
+  var blocs = [], index = -1, motsCourants = [], bornes = [], enPause = false, enLecture = false;
+  var voixFr = null, tickReprise = null, boundaryVu = false, motActif = null;
+  var minuterie = null, plan = [], tDebut = 0, pauseCumul = 0, pauseDebut = 0;
+
+  /* ── Styles ─────────────────────────────────────────────────────────── */
+  function injecterStyles() {
+    var css = document.createElement("style");
+    css.textContent =
+      ".li-barre{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}" +
+      ".li-btn{background:#F4F6F8;border:1px solid #E2E8F0;border-radius:8px;padding:6px 12px;" +
+        "font-family:inherit;font-size:12px;font-weight:600;color:#4A5568;cursor:pointer;transition:.15s}" +
+      ".li-btn:hover{background:#DEEAF1;border-color:#2E75B6;color:#1F4E79}" +
+      ".li-btn.li-on{background:#E2EFDA;border-color:#1E6B3B;color:#1E6B3B}" +
+      ".li-sel{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:5px 6px;" +
+        "font-family:inherit;font-size:12px;color:#4A5568;cursor:pointer}" +
+      /* !important et couleur forcée : le surlignage doit rester lisible même sur
+         un bandeau coloré ou un en-tête de tableau en texte blanc. */
+      ".li-bloc{background:#FFF6C2!important;color:#1A202C!important;border-radius:5px;" +
+        "box-shadow:0 0 0 4px #FFF6C2;transition:background .15s}" +
+      ".li-bloc *{color:inherit!important}" +
+      ".li-mot-actif{background:#FFC93C!important;border-radius:3px;box-shadow:0 0 0 2px #FFC93C}" +
+      "body.li-en-cours .li-cliquable{cursor:pointer}" +
+      "body.li-en-cours .li-cliquable:hover{outline:2px dashed #E8B84B;outline-offset:3px}" +
+      "@media print{.li-barre{display:none!important}.li-bloc,.li-mot-actif{background:none!important;box-shadow:none!important}}";
+    document.head.appendChild(css);
+  }
+
+  /* ── Voix française ─────────────────────────────────────────────────── */
+  function choisirVoix() {
+    if (!synth) return;
+    var v = synth.getVoices() || [], fr = [], i;
+    for (i = 0; i < v.length; i++) if (/^fr(-|_|$)/i.test(v[i].lang)) fr.push(v[i]);
+    /* Les voix « réseau » (Google) ne signalent pas les mots prononcés dans
+       Chrome : à défaut, le surlignage mot à mot ne pourrait pas suivre. On
+       préfère donc une voix installée sur l'appareil quand il y en a une. */
+    var locales = fr.filter(function (x) { return x.localService; });
+    var choix = locales.length ? locales : fr;
+    voixFr = null;
+    for (i = 0; i < choix.length; i++) {
+      if (!voixFr || /Amelie|Amélie|Thomas|Audrey|Hortense|Denise|Claude|Paul/i.test(choix[i].name)) {
+        voixFr = choix[i];
+      }
+    }
+  }
+
+  /* ── Repérage des blocs à lire ──────────────────────────────────────── */
+  function texteDe(bloc) {
+    var t = "", n, w = parcours(bloc);
+    while ((n = w.nextNode())) t += n.nodeValue + " ";
+    return t.replace(/\s+/g, " ").trim();
+  }
+  function parcours(bloc) {
+    return document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var p = n.parentNode;
+        while (p && p !== bloc.parentNode) {
+          var tag = (p.tagName || "").toLowerCase();
+          if (tag === "script" || tag === "style" || tag === "button" ||
+              tag === "input" || tag === "textarea" || tag === "select") return NodeFilter.FILTER_REJECT;
+          if (p.nodeType === 1 && p.hasAttribute("data-nolecture")) return NodeFilter.FILTER_REJECT;
+          p = p.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+  }
+  function construireBlocs() {
+    var racine = premierVisible(RACINE) || document.body;
+    var trouves = [].slice.call(racine.querySelectorAll(SELECTEURS));
+    blocs = trouves.filter(function (el) {
+      if (el.closest("[data-nolecture]")) return false;
+      if (!el.offsetParent && el.offsetHeight === 0) return false;      /* masqué */
+      for (var i = 0; i < trouves.length; i++) {                        /* garder le plus fin */
+        if (trouves[i] !== el && el.contains(trouves[i])) return false;
+      }
+      return texteDe(el).length > 1;
+    });
+    for (var i = 0; i < blocs.length; i++) blocs[i].classList.add("li-cliquable");
+  }
+  function deplierSections() {
+    if (!FERMEES) return;
+    var f = document.querySelectorAll(FERMEES);
+    for (var i = 0; i < f.length; i++) f[i].classList.remove(CL_FERMEE);
+  }
+
+  /* ── Découpage en mots (uniquement le bloc lu, puis on recolle) ─────── */
+  function decouper(bloc) {
+    var noeuds = [], n, w = parcours(bloc);
+    while ((n = w.nextNode())) noeuds.push(n);
+    var mots = [];
+    noeuds.forEach(function (node) {
+      var frag = document.createDocumentFragment();
+      node.nodeValue.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var sp = document.createElement("span");
+        sp.className = "li-mot";
+        sp.textContent = part;
+        frag.appendChild(sp);
+        mots.push(sp);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    return mots;
+  }
+  function recoller(bloc) {
+    if (!bloc) return;
+    var sp = bloc.querySelectorAll("span.li-mot");
+    for (var i = 0; i < sp.length; i++) {
+      sp[i].parentNode.replaceChild(document.createTextNode(sp[i].textContent), sp[i]);
+    }
+    bloc.normalize();
+  }
+
+  /* ── Surlignage du mot prononcé ─────────────────────────────────────── */
+  function surlignerMot(k) {
+    if (k < 0 || k >= motsCourants.length) return;
+    if (motActif === motsCourants[k]) return;
+    if (motActif) motActif.classList.remove("li-mot-actif");
+    motActif = motsCourants[k];
+    motActif.classList.add("li-mot-actif");
+  }
+
+  /* Tous les navigateurs ne signalent pas les mots prononcés : Safari/iPad et
+     les voix réseau de Chrome restent muets là-dessus. On estime alors la
+     durée de chaque mot pour que le surlignage suive quand même ; dès qu'un
+     vrai signal arrive, la minuterie s'efface au profit du navigateur. */
+  function planifier(rate) {
+    var cps = 13.5 * (parseFloat(rate) || 1), t = 0;
+    plan = motsCourants.map(function (sp) {
+      var mot = sp.textContent;
+      t += (mot.length + 1) / cps * 1000;
+      if (/[.!?:;]$/.test(mot)) t += 320;                 /* respiration de fin de phrase */
+      else if (/[,)»]$/.test(mot)) t += 150;
+      return t;
+    });
+  }
+  function lancerMinuterie() {
+    arreterMinuterie();
+    tDebut = Date.now(); pauseCumul = 0; pauseDebut = 0;
+    minuterie = setInterval(function () {
+      if (boundaryVu) { arreterMinuterie(); return; }     /* le navigateur suit déjà */
+      if (!enLecture || enPause || !plan.length) return;
+      var ecoule = Date.now() - tDebut - pauseCumul;
+      for (var k = 0; k < plan.length; k++) {
+        if (ecoule < plan[k]) { surlignerMot(k); return; }
+      }
+      surlignerMot(plan.length - 1);
+    }, 60);
+  }
+  function arreterMinuterie() {
+    if (minuterie) { clearInterval(minuterie); minuterie = null; }
+  }
+
+  /* ── Lecture ────────────────────────────────────────────────────────── */
+  function nettoyerBloc() {
+    arreterMinuterie();
+    if (index >= 0 && blocs[index]) {
+      blocs[index].classList.remove("li-bloc");
+      recoller(blocs[index]);
+    }
+    motsCourants = []; bornes = []; plan = []; motActif = null;
+  }
+  function lireBloc(i) {
+    nettoyerBloc();
+    index = i;
+    if (index >= blocs.length) { stop(true); return; }
+    var bloc = blocs[index];
+    bloc.classList.add("li-bloc");
+    try { bloc.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { bloc.scrollIntoView(); }
+
+    motsCourants = decouper(bloc);
+    var texte = "", pos = 0;
+    bornes = motsCourants.map(function (sp) {
+      var mot = sp.textContent;
+      var d = pos;
+      texte += (texte ? " " : "") + mot;
+      pos = texte.length;
+      return { debut: texte.length - mot.length, fin: texte.length, sp: sp };
+    });
+    if (!texte) { lireBloc(index + 1); return; }
+
+    var u = new SpeechSynthesisUtterance(texte);
+    u.lang = "fr-FR";
+    u.rate = parseFloat(vitesse());
+    /* Une voix refusée par le navigateur ne doit pas interrompre la lecture :
+       sans voix explicite, la voix par défaut du système prend le relais. */
+    try { if (voixFr) u.voice = voixFr; } catch (e) { voixFr = null; }
+    u.onboundary = function (e) {
+      if (e.name && e.name !== "word") return;
+      boundaryVu = true;
+      arreterMinuterie();
+      var ci = e.charIndex || 0;
+      for (var k = 0; k < bornes.length; k++) {
+        if (ci >= bornes[k].debut && ci < bornes[k].fin) { surlignerMot(k); return; }
+      }
+    };
+    u.onend = function () { if (enLecture && !enPause) lireBloc(index + 1); };
+    u.onerror = function () { if (enLecture && !enPause) lireBloc(index + 1); };
+    /* La minuterie démarre tout de suite puis se recale sur le début réel de
+       la voix, le temps de latence variant d'un appareil à l'autre. */
+    planifier(u.rate);
+    u.onstart = function () { if (!boundaryVu) tDebut = Date.now(); };
+    synth.speak(u);
+    if (!boundaryVu) lancerMinuterie();
+  }
+  function vitesse() {
+    var v = null;
+    try { v = localStorage.getItem(CLE_VITESSE); } catch (e) {}
+    return v || cfg.vitesse || "1";
+  }
+
+  function demarrer(depuis) {
+    if (!synth) { alert("La lecture à voix haute n'est pas disponible dans ce navigateur."); return; }
+    stop(true);
+    deplierSections();
+    construireBlocs();
+    if (!blocs.length) return;
+    enLecture = true; enPause = false; boundaryVu = false;
+    document.body.classList.add("li-en-cours");
+    majBarre();
+    tickReprise = setInterval(function () {          /* Chrome coupe au bout de ~15 s */
+      if (enLecture && !enPause && synth.speaking) { synth.pause(); synth.resume(); }
+    }, 9000);
+    var depart = 0;
+    if (depuis) { var k = blocs.indexOf(depuis); if (k >= 0) depart = k; }
+    lireBloc(depart);
+  }
+  function pause() {
+    if (!enLecture) return;
+    if (enPause) {
+      enPause = false;
+      if (pauseDebut) { pauseCumul += Date.now() - pauseDebut; pauseDebut = 0; }
+      synth.resume();
+    } else {
+      enPause = true; pauseDebut = Date.now(); synth.pause();
+    }
+    majBarre();
+  }
+  function stop(silencieux) {
+    if (synth) synth.cancel();
+    if (tickReprise) { clearInterval(tickReprise); tickReprise = null; }
+    arreterMinuterie();
+    nettoyerBloc();
+    index = -1; enLecture = false; enPause = false;
+    document.body.classList.remove("li-en-cours");
+    var c = document.querySelectorAll(".li-cliquable");
+    for (var i = 0; i < c.length; i++) c[i].classList.remove("li-cliquable");
+    if (!silencieux) majBarre();
+    else majBarre();
+  }
+
+  /* ── Barre de commande ──────────────────────────────────────────────── */
+  var elBtn, elPause, elStop, elVit, elBarre;
+  function majBarre() {
+    if (!elBtn) return;
+    elBtn.classList.toggle("li-on", enLecture);
+    elBtn.innerHTML = enLecture ? "&#x1F50A; Lecture en cours" : "&#x1F50A; Lecture immersive";
+    elPause.hidden = !enLecture;
+    elStop.hidden = !enLecture;
+    elVit.hidden = !enLecture;
+    elPause.innerHTML = enPause ? "&#x25B6;&#xFE0F; Reprendre" : "&#x23F8;&#xFE0F; Pause";
+  }
+  function construireBarre() {
+    elBarre = document.createElement("span");
+    elBarre.className = "li-barre";
+    elBarre.setAttribute("data-nolecture", "");
+
+    elBtn = document.createElement("button");
+    elBtn.type = "button"; elBtn.className = "li-btn";
+    elBtn.title = "Lit la page à voix haute en surlignant le texte";
+    elBtn.onclick = function () { enLecture ? stop() : demarrer(); };
+
+    elPause = document.createElement("button");
+    elPause.type = "button"; elPause.className = "li-btn"; elPause.hidden = true;
+    elPause.onclick = pause;
+
+    elStop = document.createElement("button");
+    elStop.type = "button"; elStop.className = "li-btn"; elStop.hidden = true;
+    elStop.innerHTML = "&#x23F9;&#xFE0F; Arrêter";
+    elStop.onclick = function () { stop(); };
+
+    elVit = document.createElement("select");
+    elVit.className = "li-sel"; elVit.hidden = true;
+    elVit.title = "Vitesse de lecture";
+    [["0.7", "Lent"], ["0.85", "Posé"], ["1", "Normal"], ["1.15", "Rapide"]].forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      if (o[0] === String(vitesse())) op.selected = true;
+      elVit.appendChild(op);
+    });
+    elVit.onchange = function () {
+      try { localStorage.setItem(CLE_VITESSE, elVit.value); } catch (e) {}
+      if (enLecture) { var i = index; synth.cancel(); lireBloc(i); }   /* relit le passage en cours */
+    };
+
+    elBarre.appendChild(elBtn); elBarre.appendChild(elPause);
+    elBarre.appendChild(elStop); elBarre.appendChild(elVit);
+
+    var hote = premierVisible(HOTE);
+    if (hote) hote.appendChild(elBarre);
+    else {
+      elBarre.style.cssText = "position:fixed;left:14px;bottom:70px;z-index:70;background:#fff;" +
+        "border:1px solid #E2E8F0;border-radius:10px;padding:7px 10px;box-shadow:0 4px 16px rgba(0,0,0,.14)";
+      document.body.appendChild(elBarre);
+    }
+    majBarre();
+  }
+
+  /* Déplace la barre vers la page affichée. Appelée par l'application à chaque
+     changement de page ; sans effet quand il n'y a qu'un seul hôte. */
+  function placer() {
+    if (!elBarre) return;
+    var hote = premierVisible(HOTE);
+    if (hote && elBarre.parentNode !== hote) {
+      if (enLecture) stop();                  /* on ne lit pas une page qu'on vient de quitter */
+      hote.appendChild(elBarre);
+    }
+  }
+
+  /* ── Départ ─────────────────────────────────────────────────────────── */
+  function init() {
+    if (!synth) return;                       /* navigateur sans synthèse vocale */
+    injecterStyles();
+    construireBarre();
+    choisirVoix();
+    if (typeof synth.onvoiceschanged !== "undefined") synth.onvoiceschanged = choisirVoix;
+
+    /* En lecture, cliquer un paragraphe reprend à cet endroit. */
+    document.addEventListener("click", function (ev) {
+      if (!enLecture) return;
+      var cible = ev.target.closest(".li-cliquable");
+      if (!cible || elBarre.contains(ev.target)) return;
+      var tag = (ev.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || tag === "a") return;
+      synth.cancel();
+      enPause = false;
+      lireBloc(blocs.indexOf(cible));
+      majBarre();
+    });
+    window.addEventListener("beforeunload", function () { if (synth) synth.cancel(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+
+  window.LectureImmersive = {
+    demarrer: demarrer, pause: pause, stop: stop, placer: placer,
+    actif: function () { return enLecture; },
+    motParMot: function () { return boundaryVu; }
+  };
+})();
+
+</script>
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════════
+   P11 — TABLEUR & ÉNERGIE GRISE (pommeau de douche). Exercice en classe, non noté :
+   rien n'est envoyé ; la progression reste dans cet onglet (sessionStorage),
+   seul le choix « Parcours adapté » est mémorisé sur l'appareil (localStorage).
+   Source : P11/P11_tableur_energie_grise/_sources (page_src.html + build.py).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Matériaux : mêmes noms (niveau 4), masses volumiques (g/cm³) et énergies grises
+   (kJ par gramme = MJ par kg) que materiautheque/data/materiaux.json (commit 8a3e597). */
+var MAT = {
+  abs:{nom:"ABS", rho:1.04, eg:95}, pp:{nom:"PP", rho:0.91, eg:75}, pehd:{nom:"PE-HD", rho:0.95, eg:80},
+  pom:{nom:"POM", rho:1.39, eg:90}, alu:{nom:"Alu", rho:2.7, eg:200}, inox:{nom:"Inox", rho:7.9, eg:60},
+  laiton:{nom:"Laiton", rho:8.5, eg:40}
+};
+var CHOIX_POIGNEE = ["abs","pp","pehd","pom","alu","inox","laiton"];
+/* Pièces du pommeau : [nom, matériau, volume min, max, pas]. Plages réalistes. */
+var PIECES = [
+  ["Poignée", "abs", 48, 70, 1],
+  ["Tête (pomme)", "abs", 30, 45, 1],
+  ["Plaque de buses", "pom", 6, 10, 0.5],
+  ["Écrou de raccord", "laiton", 3, 6, 0.5]
+];
+var PIECES_ADAPTE = [0, 3];           // parcours adapté : poignée + écrou
+
+var CLE = "p11-tableur-eg", CLE_ADAPTE = "p11-tableur-eg-adapte";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function fr(x,dec){ if(x==null||isNaN(x)) return "?"; return Number(x).toLocaleString("fr-FR",{maximumFractionDigits:dec==null?2:dec}); }
+
+/* ─── état ─── */
+var ETAT = null;
+function tirerVolumes(){
+  return PIECES.map(function(p){ var n=Math.round((p[3]-p[2])/p[4]); return p[2]+p[4]*Math.floor(Math.random()*(n+1)); });
+}
+function etatNeuf(adapte){
+  return { v:2, adapte:!!adapte, vol:tirerVolumes(), matPoignee:"abs", cells:{std:{}, adapte:{}}, ok:{std:{}, adapte:{}},
+           t1:{q1:false, q2:false}, t3:{ok:false}, aides:0, erreurs:{}, essais:{}, bonus:false };
+}
+function sauver(){ try{ sessionStorage.setItem(CLE, JSON.stringify(ETAT)); }catch(e){} }
+function charger(){
+  var adapte=false; try{ adapte = localStorage.getItem(CLE_ADAPTE)==="1"; }catch(e){}
+  var o=null; try{ o=JSON.parse(sessionStorage.getItem(CLE)); }catch(e){}
+  if(o && o.v===2 && o.vol && o.vol.length===PIECES.length){ ETAT=o; ETAT.adapte=adapte; } else ETAT=etatNeuf(adapte);
+}
+function mode(){ return ETAT.adapte ? "adapte" : "std"; }
+function cellsM(){ return ETAT.cells[mode()]; }
+function okM(){ return ETAT.ok[mode()]; }
+
+/* ─── structure de la feuille selon le parcours ─── */
+var F = {};       // F.lignes : [{r, piece}], F.tot, F.mj, F.bonus, F.requis : refs à réussir
+function structure(){
+  var idx = ETAT.adapte ? PIECES_ADAPTE : [0,1,2,3];
+  F.lignes = idx.map(function(i,k){ return {r:k+2, i:i}; });
+  var der = F.lignes.length+1;
+  F.der = der; F.tot = der+1; F.mj = der+2; F.bonus = der+3;
+  F.requis = [];
+  F.lignes.forEach(function(l){ F.requis.push("E"+l.r); });
+  F.lignes.forEach(function(l){ F.requis.push("G"+l.r); });
+  F.requis.push("G"+F.tot);
+  if(!ETAT.adapte) F.requis.push("G"+F.mj);
+}
+function matDe(i){ return i===0 ? ETAT.matPoignee : PIECES[i][1]; }
+/* valeurs des données, éventuellement perturbées (contrôle d'équivalence des formules) */
+function donnees(facteur){
+  var d={};
+  F.lignes.forEach(function(l,k){
+    var m=MAT[matDe(l.i)], f=facteur?facteur[k]:[1,1,1];
+    d["C"+l.r]=ETAT.vol[l.i]*f[0]; d["D"+l.r]=m.rho*f[1]; d["F"+l.r]=m.eg*f[2];
+  });
+  return d;
+}
+/* Ce que chaque case attend : refs attendues, nombres permis, valeur attendue. */
+function attendu(ref){
+  var col=ref.charAt(0), r=+ref.slice(1);
+  var est=F.lignes.some(function(l){ return l.r===r; });
+  if(col==="E" && est) return {type:"masse", refs:["C"+r,"D"+r], nums:[], calc:function(v){ return v("C"+r)*v("D"+r); }};
+  if(col==="G" && est) return {type:"energie", refs:["E"+r,"F"+r], nums:[], calc:function(v){ return v("E"+r)*v("F"+r); }};
+  if(ref==="G"+F.tot) return {type:"somme", refs:F.lignes.map(function(l){ return "G"+l.r; }), nums:[],
+    calc:function(v){ return F.lignes.reduce(function(t,l){ return t+v("G"+l.r); },0); }};
+  if(ref==="G"+F.mj) return {type:"mj", refs:["G"+F.tot], nums:[1000,0.001], calc:function(v){ return v("G"+F.tot)/1000; }};
+  if(ref==="G"+F.bonus) return {type:"bonus", refs:["G"+F.mj], nums:[10], calc:function(v){ return v("G"+F.mj)*10; }};
+  return null;
+}
+function formulesRefs(){ var t=[]; F.lignes.forEach(function(l){ t.push("E"+l.r,"G"+l.r); }); t.push("G"+F.tot,"G"+F.mj,"G"+F.bonus); return t; }
+/* feuille « idéale » : données (éventuellement perturbées) et formules attendues */
+function ideal(facteur){
+  var d=donnees(facteur), cache={};
+  function v(ref){
+    if(d.hasOwnProperty(ref)) return d[ref];
+    if(cache.hasOwnProperty(ref)) return cache[ref];
+    var a=attendu(ref); cache[ref]= a ? a.calc(v) : NaN; return cache[ref];
+  }
+  return v;
+}
+
+/* ═══ moteur du mini-tableur (repris de evaluation-1-tableur.html / entrainement-tableur.html) ═══ */
+function analyser(src){
+  var s=src.replace(/\s+/g,"").toUpperCase(), i=0;
+  function voir(){ return s.charAt(i); }
+  function expr(){ var g=terme(); while(voir()==="+"||voir()==="-"){ var op=s.charAt(i++); g={op:op,a:g,b:terme()}; } return g; }
+  function terme(){ var g=facteur(); while(voir()==="*"||voir()==="/"){ var op=s.charAt(i++); g={op:op,a:g,b:facteur()}; } return g; }
+  function facteur(){ if(voir()==="-"){ i++; return {op:"neg",a:facteur()}; } if(voir()==="+"){ i++; return facteur(); }
+    var p=primaire(); while(voir()==="%"){ i++; p={op:"pct",a:p}; } return p; }
+  function primaire(){
+    var m;
+    if(voir()==="("){ i++; var e=expr(); if(voir()!==")") throw "parenthèse"; i++; return e; }
+    if((m=/^(SOMME|SUM)\(/.exec(s.slice(i)))){ i+=m[0].length; var args=[];
+      if(voir()!==")") for(;;){ args.push(argument()); if(voir()===";"||voir()===","){ i++; continue; } break; }
+      if(voir()!==")") throw "parenthèse"; i++; return {op:"somme",args:args}; }
+    if((m=/^\$?([A-Z])\$?(\d+)/.exec(s.slice(i)))){ i+=m[0].length; return {op:"ref",ref:m[1]+m[2]}; }
+    if((m=/^\d+(?:[.,]\d+)?/.exec(s.slice(i)))){ i+=m[0].length; return {op:"num",v:parseFloat(m[0].replace(",",".")),txt:m[0]}; }
+    throw "symbole";
+  }
+  function argument(){ var m=/^\$?([A-Z])\$?(\d+):\$?([A-Z])\$?(\d+)/.exec(s.slice(i));
+    if(m){ i+=m[0].length; return {op:"plage",c1:m[1],l1:+m[2],c2:m[3],l2:+m[4]}; } return expr(); }
+  var arbre=expr(); if(i<s.length) throw "symbole"; return arbre;
+}
+function evaluer(n,val){
+  switch(n.op){
+    case "num": return n.v; case "ref": return val(n.ref); case "neg": return -evaluer(n.a,val); case "pct": return evaluer(n.a,val)/100;
+    case "+": return evaluer(n.a,val)+evaluer(n.b,val); case "-": return evaluer(n.a,val)-evaluer(n.b,val);
+    case "*": return evaluer(n.a,val)*evaluer(n.b,val); case "/": return evaluer(n.a,val)/evaluer(n.b,val);
+    case "somme": return n.args.reduce(function(t,a){
+      if(a.op!=="plage") return t+evaluer(a,val);
+      for(var c=a.c1.charCodeAt(0);c<=a.c2.charCodeAt(0);c++) for(var l=a.l1;l<=a.l2;l++){ var x=val(String.fromCharCode(c)+l); if(!isNaN(x)) t+=x; }
+      return t; },0);
+  }
+  return NaN;
+}
+function refsDe(n,out){ out=out||[]; if(!n) return out;
+  if(n.op==="ref") out.push(n.ref);
+  if(n.op==="plage") for(var c=n.c1.charCodeAt(0);c<=n.c2.charCodeAt(0);c++) for(var l=n.l1;l<=n.l2;l++) out.push(String.fromCharCode(c)+l);
+  ["a","b"].forEach(function(k){ if(n[k]) refsDe(n[k],out); }); if(n.args) n.args.forEach(function(a){ refsDe(a,out); }); return out; }
+function nombresDe(n,out){ out=out||[]; if(!n) return out; if(n.op==="num") out.push(n.v);
+  ["a","b"].forEach(function(k){ if(n[k]) nombresDe(n[k],out); }); if(n.args) n.args.forEach(function(a){ nombresDe(a,out); }); return out; }
+function decalerBas(f,k){ return String(f).replace(/(\$?)([A-Z])(\$?)(\d+)/gi,function(m,d1,col,d2,lig){ return d2 ? m : d1+col.toUpperCase()+(+lig+k); }); }
+
+/* feuille de l'élève : valeur affichée de chaque case (vide = 0, texte = erreur, renvoi circulaire = erreur) */
+function feuilleEleve(){
+  var d=donnees(null), C=cellsM(), cache={}, pile=[];
+  function val(ref){
+    if(d.hasOwnProperty(ref)) return d[ref];
+    if(cache.hasOwnProperty(ref)) return cache[ref];
+    if(ETAT.adapte && ref==="G"+F.mj){ cache[ref]=val("G"+F.tot)/1000; return cache[ref]; }
+    var c=String(C[ref]||"").trim();
+    if(formulesRefs().indexOf(ref)<0) return (/^[AB]\d+$/.test(ref)) ? NaN : 0;
+    if(c===""){ cache[ref]=0; return 0; }
+    if(c.charAt(0)!=="="){ var x=parseFloat(c.replace(",",".")); cache[ref]=(/^-?\d+(?:[.,]\d+)?$/.test(c))?x:NaN; return cache[ref]; }
+    if(pile.indexOf(ref)>=0) return NaN;
+    pile.push(ref); var r=NaN; try{ r=evaluer(analyser(c.slice(1)),val); }catch(e){ r=NaN; } pile.pop();
+    if(!isFinite(r)) r=NaN; cache[ref]=r; return r;
+  }
+  return val;
+}
+
+/* ═══ correction d'une case : formule ET résultat ═══ */
+var CAT = {
+  dur:"Résultat tapé à la place d'une formule (ou nombre recopié)",
+  egal:"Signe = oublié au début",
+  x:"Lettre x ou signe × au lieu de *",
+  syntaxe:"Formule mal écrite (parenthèses, deux-points)",
+  unite:"Unités : conversion oubliée ou en trop",
+  ligne:"Cellules d'une autre ligne",
+  plage:"Plage de SOMME incomplète",
+  operation:"Bonnes cellules, mauvaise opération",
+  cellules:"Mauvaises cellules",
+  vide:"Case vide ou calcul impossible"
+};
+function tol(e){ return Math.max(0.01, Math.abs(e)*0.005); }
+function proche(v,e){ return !isNaN(v) && !isNaN(e) && Math.abs(v-e)<=tol(e); }
+var PERTURB = [[1.37,0.83,1.21],[0.91,1.29,0.77],[1.13,1.07,1.41],[0.79,1.53,0.88]];
+function corriger(ref){
+  var c=String(cellsM()[ref]||"").trim(), a=attendu(ref), r=+ref.slice(1);
+  var v1=ideal(null), v2=ideal(PERTURB), e1=v1(ref), e2=v2(ref);
+  var nomL = ligneNom(r);
+  function res(ok,cat,msg){ return {ok:ok,cat:cat,msg:msg}; }
+  if(!c) return res(false,null,"encore vide.");
+  if(c.charAt(0)!=="="){
+    var n=c.replace(/\s/g,"").replace(",",".");
+    if(/^-?\d+(\.\d+)?$/.test(n)) return proche(parseFloat(n),e1)
+      ? res(false,"dur","ton résultat est juste, mais le tableur ne recalculera pas si une donnée change : utilise les références (une formule qui commence par =).")
+      : res(false,"dur","tu as tapé un nombre : écris une formule, qui commence par = et utilise les références des cases.");
+    return res(false,"egal","il manque le signe = au début : sans lui, le tableur ne calcule rien.");
+  }
+  if(/[x×]/i.test(c.slice(1).replace(/SOMME|SUM/gi,""))) return res(false,"x","pour multiplier, le tableur utilise l'étoile * (pas la lettre x ni le signe ×).");
+  var arbre; try{ arbre=analyser(c.slice(1)); }catch(err){ return res(false,"syntaxe","formule illisible : vérifie les parenthèses et, pour une plage, les deux-points (G2:G5)."); }
+  var refs=refsDe(arbre), nums=nombresDe(arbre).filter(function(x){ return a.nums.indexOf(x)<0; });
+  var s1=evaluer(arbre,v1), s2=evaluer(arbre,v2);
+  if(!refs.length) return proche(s1,e1)
+    ? res(false,"dur","ton résultat est juste, mais le tableur ne recalculera pas si une donnée change : utilise les références (C2, D2…) au lieu des nombres.")
+    : res(false,"dur","ta formule n'utilise aucune case : écris les références (C2, D2…) au lieu des nombres.");
+  if(refs.indexOf(ref)>=0) return res(false,"vide","ta formule utilise sa propre case "+ref+" : le tableur tourne en rond.");
+  if(proche(s1,e1) && proche(s2,e2) && !nums.length) return res(true,null,"juste.");
+  if(proche(s1,e1) && nums.length) return res(false,"dur","ton résultat est juste, mais tu as recopié le nombre "+fr(nums[0],3)+" : remplace-le par la référence de sa case, sinon le tableur ne recalculera pas si une donnée change.");
+  if(isNaN(s1)) return res(false,"vide","le calcul est impossible : ta formule utilise une case de texte (colonnes A ou B) ?");
+  /* résultat faux : on cherche la cause la plus probable */
+  if(a.type==="mj" && proche(s1,v1("G"+F.tot))) return res(false,"unite","tu as recopié le total en kJ : 1 MJ = 1 000 kJ, il faut donc diviser par 1 000.");
+  if(a.type==="mj" && proche(s1,v1("G"+F.tot)*1000)) return res(false,"unite","pour passer des kJ aux MJ, on divise par 1 000 (on ne multiplie pas).");
+  if(a.type!=="mj" && a.type!=="bonus" && (proche(s1,e1/1000)||proche(s1,e1*1000)))
+    return res(false,"unite", a.type==="masse" ? "attention aux unités : cm³ × g/cm³ donne directement des grammes, aucune conversion ici."
+                                               : "attention aux unités : ici l'énergie grise reste en kJ ; la conversion en MJ se fait seulement à la ligne "+F.mj+".");
+  if(a.type==="somme"){
+    var manque=a.refs.filter(function(x){ return refs.indexOf(x)<0; });
+    if(manque.length && manque.length<a.refs.length) return res(false,"plage","ta somme oublie "+manque.join(", ")+" : la plage doit aller de G2 à G"+F.der+".");
+  }
+  var lignes=refs.map(function(x){ return +x.slice(1); }).filter(function(l){ return l!==r; });
+  if((a.type==="masse"||a.type==="energie") && lignes.length) return res(false,"ligne","sur la ligne "+r+" ("+nomL+"), utilise les cases de la ligne "+r+".");
+  var tri=function(t){ return t.slice().sort().join(","); };
+  if(tri(refs.filter(function(x,i,t){ return t.indexOf(x)===i; }))===tri(a.refs)) return res(false,"operation","les cases sont les bonnes, mais pas l'opération : relis la formule du métier.");
+  return res(false,"cellules","ce ne sont pas les bonnes cases : relis les en-têtes et leurs unités.");
+}
+function ligneNom(r){
+  var l=F.lignes.filter(function(x){ return x.r===r; })[0];
+  if(l) return PIECES[l.i][0].toLowerCase();
+  if(r===F.tot) return "total"; if(r===F.mj) return "total en MJ"; return "bonus";
+}
+
+/* ═══ construction de la feuille ═══ */
+var editCell=null;   // dernière case de formule où l'élève écrivait
+function construire(){
+  structure();
+  var th="<tr><th class=\"rh\" scope=\"col\"><span class=\"vu\">ligne</span></th>"+
+    [["A","Pièce"],["B","Matériau"],["C","Volume<br>(cm³)"],["D","Masse volumique<br>(g/cm³)"],["E","Masse<br>(g)"],["F","Énergie grise du matériau<br>(kJ par gramme)"],["G","Énergie grise de la pièce<br>(kJ)"]]
+    .map(function(h){ return "<th scope=\"col\"><span class=\"col\">"+h[0]+"</span>"+h[1]+"</th>"; }).join("")+"</tr>";
+  document.querySelector("#ss thead").innerHTML=th;
+  var t="";
+  F.lignes.forEach(function(l){
+    var r=l.r, p=PIECES[l.i], m=MAT[matDe(l.i)];
+    t+="<tr><td class=\"rh\">"+r+"</td><td class=\"lbl\">"+esc(p[0])+"</td>";
+    if(l.i===0) t+="<td class=\"mat\"><label class=\"vu\" for=\"B2\">B2, matériau de la poignée</label><select id=\"B2\">"+
+      CHOIX_POIGNEE.map(function(k){ return "<option value=\""+k+"\""+(k===ETAT.matPoignee?" selected":"")+">"+MAT[k].nom+"</option>"; }).join("")+"</select></td>";
+    else t+="<td class=\"lbl\" style=\"font-weight:600\">"+esc(m.nom)+"</td>";
+    t+=donCell("C"+r,ETAT.vol[l.i],"volume, "+p[0])+donCell("D"+r,m.rho,"masse volumique, "+p[0]);
+    t+=formCell("E"+r,"masse en g, "+p[0])+donCell("F"+r,m.eg,"énergie grise du matériau, "+p[0])+formCell("G"+r,"énergie grise en kJ, "+p[0])+"</tr>";
+  });
+  t+="<tr><td class=\"rh\">"+F.tot+"</td><td class=\"lbl tot\" colspan=\"2\">Total du pommeau</td><td class=\"vide\" colspan=\"4\"></td>"+formCell("G"+F.tot,"énergie grise totale du pommeau en kJ")+"</tr>";
+  if(ETAT.adapte) t+="<tr><td class=\"rh\">"+F.mj+"</td><td class=\"lbl tot\" colspan=\"2\">Total en MJ (conversion déjà faite)</td><td class=\"vide\" colspan=\"4\"></td><td class=\"lien\" id=\"td-G"+F.mj+"\"><span id=\"lien-G"+F.mj+"\"></span> <small>(=G"+F.tot+"/1000)</small></td></tr>";
+  else t+="<tr><td class=\"rh\">"+F.mj+"</td><td class=\"lbl tot\" colspan=\"2\">Total du pommeau en MJ</td><td class=\"vide\" colspan=\"4\"></td>"+formCell("G"+F.mj,"énergie grise totale en MJ")+"</tr>";
+  t+="<tr><td class=\"rh\">"+F.bonus+"</td><td class=\"lbl tot\" colspan=\"2\">⭐ Bonus : 10 pommeaux (MJ)</td><td class=\"vide\" colspan=\"4\"></td>"+formCell("G"+F.bonus,"bonus, énergie grise de 10 pommeaux en MJ")+"</tr>";
+  document.querySelector("#ss tbody").innerHTML=t;
+  /* amorces du parcours adapté : =C2*___ */
+  if(ETAT.adapte){ var C=cellsM(); if(C.E2==null) C.E2="=C2*"; if(C.G2==null) C.G2="=E2*"; }
+  document.querySelectorAll("#ss input[data-ref]").forEach(function(inp){
+    var ref=inp.getAttribute("data-ref"); inp.value=cellsM()[ref]||"";
+    inp.addEventListener("focus",function(){ editCell=inp; selectionner(ref); });
+    inp.addEventListener("input",function(){ cellsM()[ref]=inp.value; delete okM()[ref]; marquer(ref,null); recalculer(); afficherBarre(ref); sauver(); });
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); verifierCase(ref,true); } });
+    inp.addEventListener("change",function(){ verifierCase(ref,false); });
+    inp.addEventListener("mousedown",function(e){ if(pointage(inp)){ e.preventDefault(); inserer(ref); } });
+  });
+  document.querySelectorAll("#ss td.don button").forEach(function(b){
+    var ref=b.getAttribute("data-ref");
+    b.addEventListener("mousedown",function(e){ if(pointage(b)) e.preventDefault(); });
+    b.addEventListener("click",function(){
+      if(pointage(b)){ inserer(ref); return; }
+      document.querySelectorAll("#ss td.don button.sel").forEach(function(x){ x.classList.remove("sel"); }); b.classList.add("sel"); selectionner(ref);
+    });
+  });
+  var sel=$("B2"); if(sel) sel.addEventListener("change",function(){ ETAT.matPoignee=sel.value; construire(); noterEssai(); toutMarquer(); majProgression(); sauver(); $("B2").focus(); });
+  $("recE").textContent="⇩ Recopier E2 vers le bas ("+(F.lignes.length>2?"E3 à E"+F.der:"E3")+")";
+  $("recG").textContent="⇩ Recopier G2 vers le bas ("+(F.lignes.length>2?"G3 à G"+F.der:"G3")+")";
+  $("situation").innerHTML=situation();
+  recalculer(); toutMarquer(); etapes();
+}
+function donCell(ref,v,lib){ return "<td class=\"don\"><button type=\"button\" data-ref=\""+ref+"\" aria-label=\""+ref+", "+esc(lib)+" : "+fr(v,2)+"\">"+fr(v,2)+"</button></td>"; }
+function formCell(ref,lib){ return "<td class=\"cell\" id=\"td-"+ref+"\"><input type=\"text\" id=\""+ref+"\" data-ref=\""+ref+"\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"case "+ref+", "+esc(lib)+"\"><span class=\"chip\" id=\"chip-"+ref+"\" aria-hidden=\"true\"></span></td>"; }
+function situation(){
+  var n=F.lignes.length;
+  return "Le pommeau de douche <b>économe</b> du gymnase réduit le débit d'eau de moitié. Mais sa fabrication coûte de l'énergie : c'est son <b>énergie grise</b>. "+
+    "Le bureau d'études a rangé "+(n===4?"ses 4 pièces":"2 de ses pièces")+" dans un tableur, avec les données de la <b>Matériauthèque</b>. Calcule la masse puis l'énergie grise de chaque pièce, et le total.";
+}
+/* mode « pointage » : l'élève écrit une formule qui finit par un opérateur → un clic sur une case insère sa référence */
+function pointage(cible){
+  if(!editCell || cible===editCell) return false;
+  var v=editCell.value.trim(); if(v.charAt(0)!=="=") return false;
+  return /[=+\-*/(:;]$/.test(v);
+}
+function insererTexte(txt){
+  if(!editCell) { $("fb2").className="fb info"; $("fb2").textContent="Clique d'abord dans une case jaune pour y écrire ta formule."; return; }
+  var inp=editCell, a=inp.selectionStart==null?inp.value.length:inp.selectionStart, b=inp.selectionEnd==null?a:inp.selectionEnd;
+  if(document.activeElement!==inp){ a=b=inp.value.length; }
+  if(txt==="⌫"){ if(a===b && a>0) a--; inp.value=inp.value.slice(0,a)+inp.value.slice(b); b=a; }
+  else { inp.value=inp.value.slice(0,a)+txt+inp.value.slice(b); a=b=a+txt.length; }
+  inp.focus(); try{ inp.setSelectionRange(a,a); }catch(e){}
+  inp.dispatchEvent(new Event("input"));
+}
+function inserer(ref){ insererTexte(ref); }
+function selectionner(ref){ afficherBarre(ref); aideCible(ref); }
+function afficherBarre(ref){
+  $("fNom").textContent=ref;
+  var inp=$(ref), d=donnees(null);
+  $("fContenu").textContent = inp && inp.tagName==="INPUT" ? inp.value : (d.hasOwnProperty(ref)? fr(d[ref],2) : "");
+}
+function recalculer(){
+  var val=feuilleEleve();
+  formulesRefs().forEach(function(ref){
+    var chip=$("chip-"+ref), lien=$("lien-"+ref);
+    if(lien){ var x=val(ref); lien.textContent=isNaN(x)?"?":fr(x,2)+" MJ"; }
+    if(!chip) return;
+    var c=String(cellsM()[ref]||"").trim(), ic=okM()[ref]===true?"✔ ":(okM()[ref]===false?"✖ ":"");
+    if(c.charAt(0)!=="="){ chip.textContent=ic.trim(); chip.style.display=ic?"":"none"; return; }
+    var v=val(ref), u=ref.charAt(0)==="E"?" g":((ref==="G"+F.mj||ref==="G"+F.bonus)?" MJ":" kJ");
+    chip.style.display=""; chip.textContent=ic+(isNaN(v)?"#ERREUR":fr(v,ref.charAt(0)==="E"?2:1)+u);
+  });
+}
+function marquer(ref,ok){
+  var td=$("td-"+ref); if(!td) return;
+  td.classList.remove("ok","ko"); if(ok===true) td.classList.add("ok"); if(ok===false) td.classList.add("ko");
+}
+function toutMarquer(){ formulesRefs().forEach(function(ref){ var o=okM()[ref]; marquer(ref, o===undefined?null:o); }); recalculer(); }
+
+/* ═══ vérification ═══ */
+var VU={};   // dernier contenu vérifié par case : Entrée puis sortie de case ne comptent qu'une erreur
+function verifierCase(ref,parEntree){
+  var c=String(cellsM()[ref]||"").trim();
+  if(!c && !parEntree) return;
+  if(!parEntree && VU[mode()+ref]===c) return;
+  VU[mode()+ref]=c;
+  var x=corriger(ref);
+  if(x.ok && ref==="G"+F.tot) noterEssai();
+  okM()[ref]=x.ok; if(x.cat) ETAT.erreurs[x.cat]=(ETAT.erreurs[x.cat]||0)+1;
+  if(ref==="G"+F.bonus && x.ok) ETAT.bonus=true;
+  marquer(ref,x.ok); recalculer();
+  var fb = ref==="G"+F.bonus ? $("fbBonus") : $("fb2");
+  if(ref==="G"+F.bonus) $("bonus").open=true;
+  fb.className="fb "+(x.ok?"ok":"ko");
+  fb.innerHTML = x.ok ? "✔ <b>"+ref+"</b> : "+encourager(ref) : "✖ <b>"+ref+"</b> ("+esc(ligneNom(+ref.slice(1)))+") : "+esc(x.msg)+" <i>Coup de pouce possible juste en dessous.</i>";
+  etapes(); majProgression(); sauver();
+}
+function encourager(ref){
+  var a=attendu(ref), r=+ref.slice(1);
+  if(ref==="G"+F.bonus) return "bravo pour le défi : 10 pommeaux, c'est 10 fois l'énergie grise d'un seul.";
+  if(a.type==="masse") return r===2 ? "la masse de la poignée est juste. Recopie ta formule vers le bas." : "formule juste, et le tableur l'a calculée pour toi.";
+  if(a.type==="energie") return r===2 ? "énergie grise de la poignée juste. Recopie vers le bas." : "juste : chaque gramme compte autant de fois qu'il y a de grammes.";
+  if(a.type==="somme") return /SOMME|SUM/i.test(cellsM()[ref]) ? "total juste avec SOMME." : "total juste. Avec =SOMME(…) c'est plus court quand il y a beaucoup de pièces.";
+  return "conversion juste : 1 MJ = 1 000 kJ.";
+}
+function verifierTout(){
+  var bad=[], nOk=0;
+  F.requis.forEach(function(ref){
+    var x=corriger(ref); okM()[ref]=x.ok; marquer(ref,x.ok);
+    if(x.ok) nOk++; else { bad.push("<li><b>"+ref+"</b> : "+esc(x.msg)+"</li>"); if(x.cat) ETAT.erreurs[x.cat]=(ETAT.erreurs[x.cat]||0)+1; }
+  });
+  recalculer();
+  var fb=$("fb2");
+  if(!bad.length){ fb.className="fb ok"; fb.innerHTML="🎉 Les "+F.requis.length+" formules sont justes"+(ETAT.adapte?"":" et le total est converti en MJ")+". Passe au temps 3 : change le matériau de la poignée."; }
+  else { fb.className="fb ko"; fb.innerHTML=nOk+" / "+F.requis.length+" formules justes. <ul>"+bad.join("")+"</ul>"; }
+  etapes(); majProgression(); sauver();
+}
+function recopier(col){
+  var C=cellsM(), src=String(C[col+"2"]||"").trim(), fb=$("fb2");
+  if(src.charAt(0)!=="="){ fb.className="fb info"; fb.textContent="Écris d'abord une formule (qui commence par =) en "+col+"2, puis recopie-la."; return; }
+  F.lignes.forEach(function(l){ if(l.r>2){ C[col+l.r]=decalerBas(src,l.r-2); delete okM()[col+l.r]; var inp=$(col+l.r); if(inp) inp.value=C[col+l.r]; } });
+  recalculer();
+  F.lignes.forEach(function(l){ if(l.r>2) verifierCase(col+l.r,true); });
+  fb.className="fb info";
+  fb.innerHTML="⇩ Formule recopiée : regarde comment le numéro de ligne a changé dans chaque case ("+F.lignes.filter(function(l){ return l.r>2; }).map(function(l){ return "<code>"+esc(C[col+l.r])+"</code>"; }).join(" ; ")+").";
+}
+
+/* ═══ étapes (liste complète, ou une seule à la fois en parcours adapté) ═══ */
+function etapesDef(){
+  var n=F.lignes.length, d=F.der;
+  if(ETAT.adapte) return [
+    ["E2","Masse de la poignée : complète la formule de la case E2 (=C2*…)."],
+    ["E3","Masse de l'écrou : recopie E2 vers le bas, ou écris la formule en E3."],
+    ["G2","Énergie grise de la poignée : complète la formule de la case G2 (=E2*…)."],
+    ["G3","Énergie grise de l'écrou : recopie G2 vers le bas, ou écris la formule en G3."],
+    ["G"+F.tot,"Total du pommeau : en G"+F.tot+", additionne les énergies grises avec SOMME."]];
+  return [
+    ["E2","Masse de la poignée : formule en E2."],
+    [["E3","E4","E5"],"Masses des autres pièces : recopie E2 vers le bas (E3 à E"+d+")."],
+    ["G2","Énergie grise de la poignée : formule en G2."],
+    [["G3","G4","G5"],"Énergies grises des autres pièces : recopie G2 vers le bas."],
+    ["G"+F.tot,"Total du pommeau en G"+F.tot+", avec la fonction SOMME."],
+    ["G"+F.mj,"Total en MJ en G"+F.mj+" : attention aux unités."]];
+}
+function etapes(){
+  var def=etapesDef(), ok=okM(), premier=-1, h="";
+  def.forEach(function(e,i){
+    var refs=[].concat(e[0]), fait=refs.every(function(r){ return ok[r]===true; });
+    if(!fait && premier<0) premier=i;
+    e.fait=fait;
+  });
+  def.forEach(function(e,i){
+    var cache = ETAT.adapte && i!==premier;
+    h+="<li class=\""+(e.fait?"fait":"")+(cache?" cache":"")+"\"><span class=\"ic\">"+(e.fait?"✔ fait":"○ à faire")+"</span><span class=\"tx\">"+esc(e[1])+"</span></li>";
+  });
+  $("etapes").innerHTML=h;
+  var nf=def.filter(function(e){ return e.fait; }).length;
+  $("compteur").textContent = ETAT.adapte ? (premier<0 ? "Toutes les étapes sont faites ("+def.length+" / "+def.length+")." : "Étape "+(premier+1)+" sur "+def.length) : nf+" étape(s) faite(s) sur "+def.length;
+}
+
+/* ═══ coups de pouce progressifs ═══ */
+var aideRef=null, aideNiv={};
+function aideTextes(ref){
+  var a=attendu(ref); if(!a) return null; var r=+ref.slice(1);
+  var nom=ligneNom(r);
+  if(a.type==="masse") return ["La masse d'une pièce = son volume × sa masse volumique (la masse d'un cm³ de son matériau).",
+    "Sur la ligne "+r+" ("+nom+"), le volume est en <b>C"+r+"</b> et la masse volumique en <b>D"+r+"</b>.", "La formule a la forme <code>= __ * __</code>, avec deux cases de la ligne "+r+"."];
+  if(a.type==="energie") return ["Chaque gramme de matériau a demandé une certaine énergie : pour toute la pièce, on la compte autant de fois qu'il y a de grammes.",
+    "Sur la ligne "+r+", la masse est en <b>E"+r+"</b> et l'énergie grise d'un gramme en <b>F"+r+"</b>.", "La formule a la forme <code>= __ * __</code>, avec deux cases de la ligne "+r+"."];
+  if(a.type==="somme") return ["Le total, c'est l'addition des énergies grises de toutes les pièces.",
+    "Il faut additionner les cases de <b>G2</b> à <b>G"+F.der+"</b>.", "La formule a la forme <code>=SOMME( __ : __ )</code>."];
+  if(a.type==="mj") return ["1 MJ = 1 000 kJ : pour passer des kJ aux MJ, on divise.",
+    "Il faut la case du total en kJ, <b>G"+F.tot+"</b>, et le nombre 1 000 (ici un nombre fixe est permis : c'est une conversion d'unité).", "La formule a la forme <code>= __ / 1000</code>."];
+  return ["10 pommeaux demandent 10 fois l'énergie grise d'un pommeau.", "Pars du total en MJ, la case <b>G"+F.mj+"</b>.", "La formule a la forme <code>= __ * 10</code>."];
+}
+function aideCible(ref){
+  if(!attendu(ref)){ return; }
+  aideRef=ref; $("aideTitre").textContent="💡 Coup de pouce pour la case "+ref+" ("+ligneNom(+ref.slice(1))+")";
+  var n=aideNiv[ref]||0; [1,2,3].forEach(function(k){ var b=$("aide"+k); b.classList.toggle("used",k<=n); b.disabled = k>n+1; });
+  $("aideMsg").innerHTML = n ? aideTextes(ref).slice(0,n).map(function(t,i){ return "<div><b>"+(i+1)+".</b> "+t+"</div>"; }).join("") : "";
+}
+[1,2,3].forEach(function(k){ $("aide"+k).addEventListener("click",function(){
+  if(!aideRef){ $("aideMsg").textContent="Clique d'abord dans la case jaune qui te bloque, puis demande un coup de pouce."; return; }
+  if((aideNiv[aideRef]||0)<k){ aideNiv[aideRef]=k; ETAT.aides++; sauver(); }
+  aideCible(aideRef);
+}); });
+
+/* ═══ temps 1 ═══ */
+var Q1=[["C2*D2",false,"Il manque le signe = : le tableur afficherait ce texte sans calculer."],
+        ["=C2xD2",false,"Le tableur ne connaît pas la lettre x pour multiplier : c'est l'étoile *."],
+        ["=C2*D2",true,"Oui : le signe =, deux références et l'étoile pour multiplier."],
+        ["=52*1,04",false,"Le calcul est juste aujourd'hui, mais avec des nombres recopiés le tableur ne recalculera pas si une donnée change."]];
+var Q2=[["4 560 000 MJ",false,"Le MJ est une unité plus grande que le kJ : le nombre doit devenir plus petit. On divise par 1 000."],
+        ["4,56 MJ",true,"Oui : 1 MJ = 1 000 kJ, donc 4 560 ÷ 1 000 = 4,56 MJ."],
+        ["45,6 MJ",false,"Presque : on divise par 1 000, pas par 100."],
+        ["456 MJ",false,"On divise par 1 000, pas par 10."]];
+function flash(id,Q,cle){
+  var h=Q.map(function(q,i){ return "<label><input type=\"radio\" name=\""+id+"\" value=\""+i+"\"> <span class=\"f\" style=\"background:none\">"+esc(q[0])+"</span></label>"; }).join("");
+  $(id+"c").innerHTML=h;
+  document.querySelectorAll("input[name="+id+"]").forEach(function(r){ r.addEventListener("change",function(){
+    var q=Q[+r.value], fb=$("fb"+id);
+    fb.className="fb "+(q[1]?"ok":"ko"); fb.textContent=(q[1]?"✔ ":"✖ ")+q[2]+(q[1]?"":" Essaie une autre réponse.");
+    if(q[1]) ETAT.t1[cle]=true; majProgression(); sauver();
+  }); });
+}
+function miniGrille(){
+  var h="<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>";
+  for(var l=1;l<=3;l++){ h+="<tr><th>"+l+"</th>"; "ABCD".split("").forEach(function(c){ h+="<td><button type=\"button\" aria-pressed=\"false\" aria-label=\"case colonne "+c+" ligne "+l+"\" data-c=\""+c+l+"\"></button></td>"; }); h+="</tr>"; }
+  $("miniGrille").innerHTML=h;
+  $("miniGrille").querySelectorAll("button").forEach(function(b){ b.addEventListener("click",function(){
+    $("miniGrille").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); x.textContent=""; });
+    b.setAttribute("aria-pressed","true"); b.textContent=b.dataset.c;
+    $("miniRep").innerHTML="Cette case est <b>"+b.dataset.c+"</b> : colonne "+b.dataset.c.charAt(0)+", ligne "+b.dataset.c.slice(1)+".";
+  }); });
+}
+
+/* ═══ temps 3 ═══ */
+function noterEssai(){
+  var v=feuilleEleve()("G"+F.tot);
+  if(!isNaN(v) && v>0) ETAT.essais[ETAT.matPoignee]=v;
+  afficherEssais();
+}
+function afficherEssais(){
+  var k=Object.keys(ETAT.essais);
+  $("essais").innerHTML = k.length ? k.map(function(m){ return "<span>"+esc(MAT[m].nom)+" → "+fr(ETAT.essais[m],0)+" kJ</span>"; }).join("")
+    : "<span>aucun essai pour l'instant"+(okM()["G"+F.tot]?"":" (termine d'abord le total en G"+F.tot+")")+"</span>";
+}
+var P3=[["s1",["le volume de la pièce","la masse de la pièce","le prix de la pièce"],1],
+        ["s2",["la masse volumique","la température maximale","l'énergie grise d'un gramme"],2],
+        ["s3",["très lourde","très légère","très colorée"],0]];
+function temps3(){
+  $("q3c").innerHTML=CHOIX_POIGNEE.map(function(k){ return "<label><input type=\"radio\" name=\"q3\" value=\""+k+"\"> "+esc(MAT[k].nom)+"</label>"; }).join("");
+  function sel(p){ return "<label class=\"vu\" for=\""+p[0]+"\">choix "+p[0]+"</label><select id=\""+p[0]+"\"><option value=\"\">— choisir —</option>"+p[1].map(function(t,i){ return "<option value=\""+i+"\">"+esc(t)+"</option>"; }).join("")+"</select>"; }
+  $("phrase3").innerHTML="Je justifie : pour une pièce, énergie grise = "+sel(P3[0])+" × "+sel(P3[1])+". Un matériau qui demande peu d'énergie par gramme n'est pas forcément le meilleur : si la pièce est "+sel(P3[2])+", son énergie grise reste grande.";
+}
+function verifier3(){
+  var r=document.querySelector("input[name=q3]:checked"), fb=$("fb3"), msgs=[], ok=true;
+  if(!r){ ok=false; msgs.push("Choisis un matériau dans la liste."); }
+  else if(r.value!=="pp"){ ok=false;
+    var m=MAT[r.value];
+    msgs.push(m.eg<75 ? "Le "+m.nom+" demande peu d'énergie par gramme ("+m.eg+" kJ), mais il est lourd ("+fr(m.rho,2)+" g/cm³) : compare les totaux de tes essais, pas seulement la colonne F."
+                      : "Compare les totaux de tes essais : avec le "+m.nom+", le total n'est pas le plus petit. Essaie les autres matériaux dans la case B2.");
+  }
+  P3.forEach(function(p,i){ var s=$(p[0]); s.classList.remove("juste","faux");
+    if(s.value===""){ ok=false; msgs.push("Complète le choix n°"+(i+1)+" de la phrase."); return; }
+    if(+s.value===p[2]) s.classList.add("juste"); else { s.classList.add("faux"); ok=false; msgs.push("Choix n°"+(i+1)+" : relis la formule du métier dans le mémo (temps 1)."); } });
+  if(ok){ ETAT.t3.ok=true; fb.className="fb ok"; fb.innerHTML="✔ Bravo : le PP donne la plus petite énergie grise, parce qu'il est léger <b>et</b> qu'un gramme de PP demande peu d'énergie. On compare toujours l'énergie grise <b>de la pièce</b> (masse × énergie d'un gramme)."; }
+  else { fb.className="fb ko"; fb.innerHTML="✖ Pas encore.<ul><li>"+msgs.map(esc).join("</li><li>")+"</li></ul>"; }
+  majProgression(); sauver();
+}
+
+/* ═══ progression et bilan ═══ */
+function t2fait(){ return F.requis.every(function(r){ return okM()[r]===true; }); }
+function majProgression(){
+  var e=[ETAT.t1.q1&&ETAT.t1.q2, t2fait(), ETAT.t3.ok];
+  e.forEach(function(f,i){ var a=$("pg"+(i+1)); a.classList.toggle("fait",f); $("pg"+(i+1)+"s").textContent=f?"✔":"○"; $("pg"+(i+1)+"v").textContent=f?"réussi":"à faire"; });
+  var lib=["Temps 1 — rappel","Temps 2 — calcul guidé","Temps 3 — je compare"];
+  $("bilanGrille").innerHTML=e.map(function(f,i){ return "<div class=\""+(f?"fait":"")+"\">"+(f?"✔ ":"○ ")+lib[i]+" : "+(f?"réussi":"à terminer")+"</div>"; }).join("")+
+    "<div class=\""+(ETAT.bonus?"fait":"")+"\">"+(ETAT.bonus?"⭐ ":"☆ ")+"Défi bonus : "+(ETAT.bonus?"réussi":"facultatif")+"</div>";
+  var err=Object.keys(ETAT.erreurs).sort(function(a,b){ return ETAT.erreurs[b]-ETAT.erreurs[a]; });
+  var h = err.length ? "<p><b>Les erreurs que tu as rencontrées</b> (c'est en se trompant qu'on apprend) :</p><ul>"+err.map(function(k){ return "<li>"+esc(CAT[k])+" × "+ETAT.erreurs[k]+"</li>"; }).join("")+"</ul>"
+                     : "<p>Aucune erreur rencontrée pour l'instant.</p>";
+  h+="<p>Coups de pouce utilisés : "+ETAT.aides+". "+(e.every(Boolean)?"🎉 Tu es prêt(e) pour la partie tableur de l'évaluation n°2 : tu peux recommencer avec d'autres valeurs pour t'entraîner encore.":"Termine les temps marqués ○, à ton rythme.")+"</p>";
+  $("bilanTxt").innerHTML=h;
+  afficherEssais();
+}
+function recommencer(){
+  var a=ETAT.adapte; ETAT=etatNeuf(a); aideNiv={}; aideRef=null; editCell=null; VU={};
+  document.querySelectorAll("input[type=radio]").forEach(function(r){ r.checked=false; });
+  ["fbq1","fbq2","fb2","fb3","fbBonus","aideMsg"].forEach(function(id){ $(id).textContent=""; $(id).className=id==="aideMsg"?"aide-msg":"fb"; });
+  P3.forEach(function(p){ $(p[0]).value=""; $(p[0]).classList.remove("juste","faux"); });
+  construire(); majProgression(); sauver();
+  $("t1").scrollIntoView(); $("btnRecommencer").blur();
+  $("fb2").className="fb info"; $("fb2").textContent="Nouvelles valeurs de volume : à toi de jouer !";
+}
+function basculerAdapte(on){
+  ETAT.adapte=on; ETAT.essais={};   /* les totaux à 2 et à 4 pièces ne se comparent pas */
+  try{ localStorage.setItem(CLE_ADAPTE,on?"1":"0"); }catch(e){}
+  document.body.classList.toggle("adapte",on); $("btnAdapte").setAttribute("aria-pressed",on?"true":"false");
+  if(on) document.querySelectorAll("#memo details").forEach(function(d){ d.open=true; });
+  editCell=null; aideRef=null; construire(); majProgression(); sauver();
+}
+
+/* ═══ lecture à voix haute des consignes (Web Speech API, sans les emojis) ═══ */
+function sansEmoji(t){ return t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,"").replace(/\s+/g," ").trim(); }
+function dire(t){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(sansEmoji(t)); u.lang="fr-FR"; u.rate=0.95;
+  var v=speechSynthesis.getVoices().filter(function(x){ return /^fr/i.test(x.lang); })[0]; if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+document.querySelectorAll("[data-dire]").forEach(function(b){ b.addEventListener("click",function(){ dire($(b.dataset.dire).textContent); }); });
+
+/* ═══ démarrage ═══ */
+charger();
+document.body.classList.toggle("adapte",ETAT.adapte); $("btnAdapte").setAttribute("aria-pressed",ETAT.adapte?"true":"false");
+if(ETAT.adapte) document.querySelectorAll("#memo details").forEach(function(d){ d.open=true; });
+miniGrille(); flash("q1",Q1,"q1"); flash("q2",Q2,"q2"); temps3(); construire(); majProgression();
+if(ETAT.t1.q1) document.querySelector("input[name=q1][value='2']").checked=true;
+if(ETAT.t1.q2) document.querySelector("input[name=q2][value='1']").checked=true;
+$("btnAdapte").addEventListener("click",function(){ basculerAdapte(!ETAT.adapte); });
+$("optDys").addEventListener("change",function(){ if(window.ConfortLecture) ConfortLecture.appliquer({police:this.checked?"b612":"systeme"}); });
+try{ if(window.ConfortLecture && ConfortLecture.reglages().police==="b612") $("optDys").checked=true; }catch(e){}
+$("btnTout").addEventListener("click",function(){ var t=document.querySelectorAll("#memo details"), ouvrir=[].some.call(t,function(d){ return !d.open; });
+  t.forEach(function(d){ d.open=ouvrir; }); this.textContent=ouvrir?"Tout fermer":"Tout ouvrir"; });
+$("btnProj").addEventListener("click",function(){
+  var m=$("memo"); m.classList.add("proj"); m.querySelectorAll("details").forEach(function(d){ d.open=true; });
+  if(m.requestFullscreen) m.requestFullscreen().catch(function(){});
+  $("btnFermerProj").focus();
+});
+function quitterProj(){ $("memo").classList.remove("proj"); if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); $("btnProj").focus(); }
+$("btnFermerProj").addEventListener("click",quitterProj);
+document.addEventListener("fullscreenchange",function(){ if(!document.fullscreenElement) $("memo").classList.remove("proj"); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape" && $("memo").classList.contains("proj")) quitterProj(); });
+document.querySelectorAll("[data-ins]").forEach(function(b){
+  b.addEventListener("mousedown",function(e){ e.preventDefault(); });
+  b.addEventListener("click",function(){ insererTexte(b.dataset.ins); });
+});
+$("recE").addEventListener("click",function(){ recopier("E"); });
+$("recG").addEventListener("click",function(){ recopier("G"); });
+$("btnVerif2").addEventListener("click",verifierTout);
+$("btnVerif3").addEventListener("click",verifier3);
+$("btnVersB2").addEventListener("click",function(){ var s=$("B2"); s.scrollIntoView({block:"center"}); s.focus(); });
+$("btnRecommencer").addEventListener("click",recommencer);
+</script>
+</body>
+</html>
